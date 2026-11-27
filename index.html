@@ -253,6 +253,10 @@ h2{font-size:18px;font-weight:700}
 .fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
 .fcard{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--fg);text-decoration:none}
 .fcard:hover{border-color:var(--accent)}.fn{font-weight:700;font-size:14px}
+.dchoice{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.dch{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:4px;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.dch:hover,.dch:focus-visible{border-color:var(--accent);background:var(--accent-soft)}
+.dch .sub{font-size:12px}.dci{font-size:22px}
 .legend{display:flex;gap:8px;flex-wrap:wrap}
 /* kanban */
 .board{display:grid;grid-template-columns:repeat(6,minmax(200px,1fr));gap:12px;margin-top:16px;overflow-x:auto;padding-bottom:8px}
@@ -609,12 +613,12 @@ function vCal(){
     title=`${mon.getDate()}${mon.getMonth()!==e.getMonth()?" "+MESES[mon.getMonth()].slice(0,3):""} – ${e.getDate()} ${MESES[e.getMonth()]} ${e.getFullYear()}`;
     body=`<div class="week7">${days.map(d=>{const s=ymd(d);const pk=pillarForDate(s);
       return `<div class="wday ${s===t?"today":""} ${pk?"has-"+pk:""}"><div class="wh"><span class="wd">${DIAS[d.getDay()]}</span><span class="wn">${d.getDate()}</span>${pk?`<span class="tag" style="color:var(--${pk})">${PIL[pk].short}</span>`:""}</div>
-        <div class="wbody">${evHtml(s,true)||`<div class="wempty">—</div>`}</div><button class="wadd" data-newpost="${s}">+ Agregar</button></div>`}).join("")}</div>`;
+        <div class="wbody">${evHtml(s,true)||`<div class="wempty">—</div>`}</div><button class="wadd" data-dayadd="${s}">+ Agregar</button></div>`}).join("")}</div>`;
   }else{
     const first=new Date(y,mo,1);const start=new Date(first);start.setDate(1-((first.getDay()+6)%7));let cells="";
     for(let i=0;i<42;i++){const d=new Date(start);d.setDate(start.getDate()+i);const s=ymd(d);const out=d.getMonth()!==mo;
       if(i>=35&&out&&d.getDate()>7)break;const pk=pillarForDate(s);
-      cells+=`<div class="cell ${out?"out":""} ${s===t?"today":""}"><div class="num"><b>${DIAS[d.getDay()]} ${d.getDate()}</b>${pk?`<span class="tag" style="color:var(--${pk})">${PIL[pk].short}</span>`:""}<button class="add" data-newpost="${s}" aria-label="Agregar en ${s}">+</button></div>${evHtml(s,false)}</div>`;}
+      cells+=`<div class="cell ${out?"out":""} ${s===t?"today":""}"><div class="num"><b>${DIAS[d.getDay()]} ${d.getDate()}</b>${pk?`<span class="tag" style="color:var(--${pk})">${PIL[pk].short}</span>`:""}<button class="add" data-dayadd="${s}" aria-label="Agregar en ${s}">+</button></div>${evHtml(s,false)}</div>`;}
     title=`<span style="text-transform:capitalize">${MESES[mo]}</span> ${y}`;
     body=`<div class="cal-head">${["Lun","Mar","Mié","Jue","Vie","Sáb","Dom"].map(d=>`<div>${d}</div>`).join("")}</div><div class="cal">${cells}</div>`;
   }
@@ -802,7 +806,7 @@ const TABHELP={
   ["Filtros de pilar","Muestra solo Valor, Experiencia, Producto o solo tareas y reuniones."],
   ["Filtros de área","Muestra solo 0km, Plan Óvalo, Usados, Posventa o lo General."],
   ["Colores","Azul = Valor, verde = Experiencia, naranja = Producto. Las tareas van en gris, las reuniones en azul claro y los eventos en naranja. Tachado = ya publicado o hecho. ↻ = se repite."],
-  ["+ Agregar (en cada día)","Crea una publicación directo en ese día; el pilar se pone solo según el día."]]],
+  ["+ (en cada día)","Al tocarlo elegís qué agregar ese día: publicación, reunión, evento, tarea o recordatorio. La fecha ya viene puesta."]]],
  prod:["Producción","El tablero de trabajo: en qué paso está cada publicación.",[
   ["Columnas","Idea (propuesta) → Guion (aprobada) → Grabado → Editado → Publicado → Multimedios (radio, diario, TV)."],
   ["Mover tarjetas","Con las flechas ← → de cada tarjeta, o arrastrándola en la compu."],
@@ -983,8 +987,24 @@ function openPost(id,date,from){
   wireModal(()=>{remove("posts",p.id);toast("Publicación borrada")});
   dlg.showModal();
 }
+function openDayAdd(date){
+  const pk=pillarForDate(date);
+  frm.innerHTML=`<div class="mh"><h2>¿Qué querés agregar el ${fmtDay(date)}?</h2></div>
+  <div class="mb"><div class="full dchoice">
+    <button type="button" class="dch" data-dc="post"><span class="dci">📲</span><b>Publicación</b><span class="sub">Contenido para redes${pk?` · ${PIL[pk].short}`:""}</span></button>
+    <button type="button" class="dch" data-dc="reunion"><span class="dci">👥</span><b>Reunión</b><span class="sub">Con hora y lugar</span></button>
+    <button type="button" class="dch" data-dc="evento"><span class="dci">📍</span><b>Evento</b><span class="sub">Feria, test drive, varios días</span></button>
+    <button type="button" class="dch" data-dc="tarea"><span class="dci">✅</span><b>Tarea</b><span class="sub">Algo para hacer ese día</span></button>
+    <button type="button" class="dch" data-dc="recordatorio"><span class="dci">🔔</span><b>Recordatorio</b><span class="sub">Nota con aviso</span></button>
+  </div></div>
+  <div class="mf"><span class="sp"></span><button type="button" class="btn" data-close>Cancelar</button></div>`;
+  frm.onsubmit=e=>e.preventDefault();
+  frm.querySelector("[data-close]").onclick=()=>dlg.close();
+  frm.querySelectorAll("[data-dc]").forEach(b=>b.onclick=()=>{const k=b.dataset.dc;dlg.close();if(k==="post")openPost(null,date);else openTask(null,date,k)});
+  dlg.showModal();
+}
 function openTask(id,date){
-  const isNew=!S.tasks.find(x=>x.id===id);const x=S.tasks.find(x=>x.id===id)||{id:uid(),date:date||todayS(),tipo:"tarea"};
+  const isNew=!S.tasks.find(x=>x.id===id);const x=S.tasks.find(x=>x.id===id)||{id:uid(),date:date||todayS(),tipo:arguments[2]||"tarea"};
   frm.innerHTML=`<div class="mh"><h2>${isNew?"Nueva tarea, reunión o evento":"Editar"}</h2></div>
   <div class="mb">
     <label class="full">Qué<input id="t_title" required value="${esc(x.title)}" placeholder="Ej.: Reunión de marketing con Santiago"></label>
@@ -1127,7 +1147,7 @@ function wireModal(onDel){
 function bind(){
   const m=document.getElementById("main");
   m.onclick=e=>{
-    const t=e.target.closest("[data-toggle],[data-move],[data-post],[data-task],[data-idea],[data-pick],[data-newpost],[data-act],[data-go],[data-regp],[data-tocounter],[data-cplus],[data-cminus],[data-cday],[data-help],[data-hex],[data-gi],[data-cm],[data-cmo],[data-ref],[data-rec],[data-use],[data-bt],[data-rt],[data-dm],[data-dun],[data-dclear],[data-dtop],[data-cal],[data-mode],[data-calf],[data-areaf],[data-ideaf],[data-ideaa],[data-addsub],[data-addmeta],[data-madd],[data-mdel]");if(!t)return;
+    const t=e.target.closest("[data-toggle],[data-move],[data-post],[data-task],[data-idea],[data-pick],[data-dayadd],[data-newpost],[data-act],[data-go],[data-regp],[data-tocounter],[data-cplus],[data-cminus],[data-cday],[data-help],[data-hex],[data-gi],[data-cm],[data-cmo],[data-ref],[data-rec],[data-use],[data-bt],[data-rt],[data-dm],[data-dun],[data-dclear],[data-dtop],[data-cal],[data-mode],[data-calf],[data-areaf],[data-ideaf],[data-ideaa],[data-addsub],[data-addmeta],[data-madd],[data-mdel]");if(!t)return;
     const d=t.dataset;
     if(d.toggle){e.stopPropagation();const x=S.tasks.find(x=>x.id===d.toggle);save("tasks",{...x,done:!x.done});return}
     if(d.move){e.stopPropagation();const p=S.posts.find(x=>x.id===d.move);save("posts",{...p,estado:d.to});return}
@@ -1135,6 +1155,7 @@ function bind(){
     if(d.task)return openTask(d.task);
     if(d.idea)return openIdea(d.idea);
     if(d.pick)return pickIdea(d.pick,d.pk);
+    if(d.dayadd)return openDayAdd(d.dayadd);
     if(d.newpost)return openPost(null,d.newpost);
     if(d.act==="reg")return openReg("");
     if(d.act==="quick")return openQuick();
