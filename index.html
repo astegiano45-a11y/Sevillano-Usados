@@ -258,6 +258,9 @@ h2{font-size:18px;font-weight:700}
 .dch:hover,.dch:focus-visible{border-color:var(--accent);background:var(--accent-soft)}
 .dch .sub{font-size:12px}.dci{font-size:22px}
 .evgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin-top:14px}
+.evmes{grid-column:1/-1;font-family:var(--f-mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--line);padding:8px 0 6px}
+.evsel{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.evsel label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:600;color:var(--muted);flex:1 1 140px;max-width:230px}
 .evcard{padding:0;overflow:hidden;cursor:pointer;display:flex;flex-direction:column}
 .evcard:hover{border-color:var(--accent)}
 .evcover{position:relative;aspect-ratio:16/9;max-width:100%;background:var(--bg);display:grid;place-items:center;font-size:34px}
@@ -811,7 +814,10 @@ const GUIA=[
   p:["<b>Android</b>: abrí la página en Chrome → menú ⋮ → <b>Agregar a la pantalla principal</b> / <b>Instalar app</b>.","<b>iPhone</b>: abrí la página en <b>Safari</b> → botón Compartir (cuadrado con flecha) → <b>Agregar a pantalla de inicio</b>.","La primera vez, tocá arriba a la derecha y pegá la <b>URL de sincronización</b> que te pasa Franco."]}
 ];
 let gOpen=0,helpOpen=false;
-let evFilter="prox";
+let evFilter="prox",evOrden="fecha",evCiudad="",evPr="";
+const EV_CIUDAD=["Ushuaia","Río Grande","Tolhuin","Toda la provincia"];
+const evCity=e=>e.ciudad||(()=>{const c=["Ushuaia","Río Grande","Tolhuin"].filter(x=>(e.lugar||"").toLowerCase().includes(x.toLowerCase()));return c.length>1?"Toda la provincia":c[0]||""})();
+const evMes=e=>e.date?parse(e.date).toLocaleDateString("es-AR",{month:"long",year:"numeric"}):"Sin fecha";
 const EV_EST=["Idea","Planificando","Confirmado","Realizado"];
 const EV_PRIO=["Alta","Media","Baja"];
 const prioB=p=>EV_PRIO.includes(p)?`<span class="chip evprio pr-${p.toLowerCase()}">Prioridad ${p.toLowerCase()}</span>`:"";
@@ -821,24 +827,33 @@ function evRange(e){if(!e.date)return "Sin fecha";return e.dateEnd&&e.dateEnd>e.
 function vEv(){
   const t=todayS();const end=e=>e.dateEnd||e.date||"";
   const list=S.eventos.filter(e=>evFilter==="all"||(evFilter==="prox"?(!e.date||end(e)>=t):end(e)<t&&e.date))
+    .filter(e=>!evPr||(evPr==="-"?!e.prioridad:e.prioridad===evPr))
+    .filter(e=>!evCiudad||evCity(e)===evCiudad||(evCiudad!=="Toda la provincia"&&evCity(e)==="Toda la provincia"))
     .sort((a,b)=>evFilter==="past"?((b.date||"")>(a.date||"")?1:-1):((a.date||"9")>(b.date||"9")?1:-1));
+  const pn=e=>{const i=EV_PRIO.indexOf(e.prioridad);return i<0?9:i};if(evOrden==="prio")list.sort((a,b)=>pn(a)-pn(b));
+  let grp=null;const cab=e=>{const g=evOrden==="prio"?(e.prioridad?"Prioridad "+e.prioridad.toLowerCase():"Sin prioridad"):evMes(e);if(g===grp)return "";grp=g;return `<div class="evmes">${esc(g)}</div>`};
+  const o=(v,l,c)=>`<option value="${v}" ${v===c?"selected":""}>${l}</option>`;
   const f=(k,l)=>`<button aria-pressed="${evFilter===k}" data-evf="${k}">${l}</button>`;
   return `<div class="row"><h1>Eventos</h1><span class="sp"></span><button class="btn pri" data-act="newev">+ Nuevo evento</button></div>
   <p class="sub" style="margin:6px 0 0">Ferias, lanzamientos, test drives, acciones en la calle: fechas, tareas, ideas, fotos y videos de referencia en un solo lugar.</p>
   <div class="filters">${f("prox","Próximos")}${f("past","Realizados")}${f("all","Todos")}</div>
+  <div class="evsel">
+    <label>Ordenar por<select id="ev_ord">${o("fecha","Fecha",evOrden)}${o("prio","Prioridad",evOrden)}</select></label>
+    <label>Ciudad<select id="ev_ciu">${o("","Todas",evCiudad)}${EV_CIUDAD.map(c=>o(c,c,evCiudad)).join("")}</select></label>
+    <label>Prioridad<select id="ev_pri">${o("","Todas",evPr)}${EV_PRIO.map(c=>o(c,c,evPr)).join("")}${o("-","Sin definir",evPr)}</select></label></div>
   <div class="evgrid">${list.map(e=>{const ck=e.checklist||[];const done=ck.filter(c=>c.ok).length;const cover=(e.fotos||[])[0];
-    return `<div class="card evcard" data-ev="${e.id}" tabindex="0">
+    return cab(e)+`<div class="card evcard" data-ev="${e.id}" tabindex="0">
       <div class="evcover">${cover?`<img loading="lazy" alt="" src="${thumbOf(cover.id)}">`:`<span>📍</span>`}<span class="chip evest est-${(e.estado||"Idea").toLowerCase()}">${esc(e.estado||"Idea")}</span>${prioB(e.prioridad)}</div>
       <div class="evbody"><div class="hook">${esc(e.title||"Sin nombre")}</div>
       <div class="sub" style="font-size:12px">${evRange(e)}${e.lugar?" · "+esc(e.lugar):""}</div>
       <div class="row" style="gap:4px">${areaB(e.area)}${ck.length?`<span class="chip">✓ ${done}/${ck.length} tareas</span>`:""}${(e.fotos||[]).length?`<span class="chip">📷 ${e.fotos.length}</span>`:""}${(e.links||[]).length?`<span class="chip">🔗 ${e.links.length}</span>`:""}</div>
-      ${ck.length?`<div class="gbar"><span style="width:${Math.round(done/ck.length*100)}%;${done===ck.length?"background:var(--ok)":""}"></span></div>`:""}</div></div>`}).join("")||`<div class="empty" style="grid-column:1/-1">${evFilter==="past"?"Todavía no hay eventos realizados.":"No hay eventos cargados. Tocá “+ Nuevo evento” para empezar a planificar el próximo."}</div>`}</div>`;
+      ${ck.length?`<div class="gbar"><span style="width:${Math.round(done/ck.length*100)}%;${done===ck.length?"background:var(--ok)":""}"></span></div>`:""}</div></div>`}).join("")||`<div class="empty" style="grid-column:1/-1">${evCiudad||evPr?"No hay eventos con esos filtros.":evFilter==="past"?"Todavía no hay eventos realizados.":"No hay eventos cargados. Tocá “+ Nuevo evento” para empezar a planificar el próximo."}</div>`}</div>`;
 }
 function fileToJpegB64(file,max=1600){return new Promise((res,rej)=>{const url=URL.createObjectURL(file);const img=new Image();img.onload=()=>{const k=Math.min(1,max/Math.max(img.width,img.height));const c=document.createElement("canvas");c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);res(c.toDataURL("image/jpeg",0.85).split(",")[1])};img.onerror=()=>{URL.revokeObjectURL(url);rej(new Error("No se pudo leer la imagen"))};img.src=url})}
 function openEv(id){
   const isNew=!S.eventos.find(e=>e.id===id);
-  const d=structuredClone(S.eventos.find(e=>e.id===id)||{id:uid(),title:"",date:"",dateEnd:"",lugar:"",estado:"Idea",prioridad:"",area:"",objetivo:"",ideas:"",checklist:[],links:[],fotos:[]});
-  const read=()=>{const v=k=>{const el=frm.querySelector("#e_"+k);return el?el.value.trim():undefined};["title","date","dateEnd","lugar","estado","prioridad","area","objetivo","ideas"].forEach(k=>{const x=v(k);if(x!==undefined)d[k]=x})};
+  const d=structuredClone(S.eventos.find(e=>e.id===id)||{id:uid(),title:"",date:"",dateEnd:"",lugar:"",estado:"Idea",prioridad:"",ciudad:"",area:"",objetivo:"",ideas:"",checklist:[],links:[],fotos:[]});
+  const read=()=>{const v=k=>{const el=frm.querySelector("#e_"+k);return el?el.value.trim():undefined};["title","date","dateEnd","lugar","ciudad","estado","prioridad","area","objetivo","ideas"].forEach(k=>{const x=v(k);if(x!==undefined)d[k]=x})};
   const draw=()=>{
   frm.innerHTML=`<div class="mh"><h2>${isNew?"Nuevo evento":"Evento"}</h2><span class="sp"></span>${prioB(d.prioridad)}<span class="chip evest est-${(d.estado||"Idea").toLowerCase()}">${esc(d.estado||"Idea")}</span></div>
   <div class="mb">
@@ -846,6 +861,7 @@ function openEv(id){
     <label>Desde<input type="date" id="e_date" value="${esc(d.date)}"></label>
     <label>Hasta (si dura varios días)<input type="date" id="e_dateEnd" value="${esc(d.dateEnd)}"></label>
     <label>Lugar<input id="e_lugar" value="${esc(d.lugar)}" placeholder="Ej.: Patio de usados RG"></label>
+    <label>Ciudad<select id="e_ciudad"><option value="">Sin definir</option>${opt(EV_CIUDAD,evCity(d))}</select></label>
     <label>Estado<select id="e_estado">${opt(EV_EST,d.estado)}</select></label>
     <label>Prioridad<select id="e_prioridad"><option value="">Sin definir</option>${opt(EV_PRIO,d.prioridad)}</select></label>
     <label>Área<select id="e_area"><option value="">General</option>${Object.entries(AREAS).map(([k,v])=>`<option value="${k}" ${d.area===k?"selected":""}>${v.name}</option>`).join("")}</select></label>
@@ -899,6 +915,7 @@ const TABHELP={
   ["Links","Videos de Instagram, Facebook, TikTok o YouTube de referencia o del evento mismo."],
   ["Fotos","Se suben desde la compu o el celular y quedan guardadas en tu Google Drive."],
   ["Pasar al calendario","Crea el evento en el Calendario (y en Google Calendar) con aviso el día anterior."],
+  ["Ordenar, Ciudad y Prioridad","Ordena por fecha (mes a mes) o por prioridad, y muestra solo una ciudad o una prioridad. Los eventos de toda la provincia aparecen en todas las ciudades."],
   ["Próximos / Realizados","Filtra los que vienen y los que ya pasaron, para tener el historial con sus fotos."]]],
  hoy:["Inicio","Tu tablero de la semana: qué hay que publicar, cómo van con el objetivo y qué tenés hoy.",[
   ["Registrar lo publicado (botón azul)","Cuando suben algo a Instagram, lo registran acá para que cuente. Pegás el link y listo."],
@@ -1317,6 +1334,7 @@ function bind(){
   const md=m.querySelector("#m_drive");if(md)md.onchange=()=>{const b=structuredClone(brand());b.driveFolder=md.value.trim();saveBrand(b);toast("Guardado. La Biblioteca se llena en la próxima actualización (cada hora).")};
   const dqI=m.querySelector("#d_q");if(dqI)dqI.oninput=()=>{dq=dqI.value;clearTimeout(dqI._t);dqI._t=setTimeout(()=>{render();const n=document.getElementById("d_q");n.focus();n.setSelectionRange(dq.length,dq.length)},300)};
   const dsI=m.querySelector("#d_sub");if(dsI)dsI.onchange=()=>{dSub=dsI.value;render()};
+  [["#ev_ord",v=>evOrden=v],["#ev_ciu",v=>evCiudad=v],["#ev_pri",v=>evPr=v]].forEach(([k,fn])=>{const x=m.querySelector(k);if(x)x.onchange=()=>{fn(x.value);render()}});
   const dtI=m.querySelector("#d_type");if(dtI)dtI.onchange=()=>{dType=dtI.value;render()};
   const rqI=m.querySelector("#rec_q");if(rqI)rqI.oninput=()=>{recQ=rqI.value;clearTimeout(rqI._t);rqI._t=setTimeout(()=>{render();const n=document.getElementById("rec_q");n.focus();n.setSelectionRange(recQ.length,recQ.length)},300)};
   m.querySelectorAll("[data-gk]").forEach(el=>el.onchange=()=>{const b=structuredClone(brand());b[el.dataset.gk]=Math.max(el.dataset.gk==="goal"?1:0,Number(el.value)||0);saveBrand(b)});
