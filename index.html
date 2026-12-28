@@ -264,6 +264,9 @@ h2{font-size:18px;font-weight:700}
 .evcover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .evest{position:absolute;top:8px;left:8px;background:var(--surface);font-size:11px}
 .mh .evest{position:static}
+.evprio{position:absolute;top:8px;right:8px;background:var(--surface);font-size:11px;font-weight:700}
+.mh .evprio{position:static}
+.evprio.pr-alta{color:var(--warn)}.evprio.pr-media{color:var(--accent)}.evprio.pr-baja{color:var(--muted)}
 .est-confirmado{color:var(--accent)}.est-realizado{color:var(--ok)}.est-planificando{color:var(--prod)}
 .evbody{padding:12px 14px;display:flex;flex-direction:column;gap:6px}
 .cklist,.lklist{display:flex;flex-direction:column;gap:6px}
@@ -810,6 +813,8 @@ const GUIA=[
 let gOpen=0,helpOpen=false;
 let evFilter="prox";
 const EV_EST=["Idea","Planificando","Confirmado","Realizado"];
+const EV_PRIO=["Alta","Media","Baja"];
+const prioB=p=>EV_PRIO.includes(p)?`<span class="chip evprio pr-${p.toLowerCase()}">Prioridad ${p.toLowerCase()}</span>`:"";
 const netOf=l=>/instagram/i.test(l)?"Instagram":/tiktok/i.test(l)?"TikTok":/facebook|fb\.watch/i.test(l)?"Facebook":/youtu/i.test(l)?"YouTube":/drive\.google/i.test(l)?"Drive":"Link";
 const thumbOf=id=>`https://drive.google.com/thumbnail?id=${id}&sz=w600`;
 function evRange(e){if(!e.date)return "Sin fecha";return e.dateEnd&&e.dateEnd>e.date?`${fmtDay(e.date)} al ${fmtDay(e.dateEnd)}`:fmtDay(e.date)}
@@ -823,7 +828,7 @@ function vEv(){
   <div class="filters">${f("prox","Próximos")}${f("past","Realizados")}${f("all","Todos")}</div>
   <div class="evgrid">${list.map(e=>{const ck=e.checklist||[];const done=ck.filter(c=>c.ok).length;const cover=(e.fotos||[])[0];
     return `<div class="card evcard" data-ev="${e.id}" tabindex="0">
-      <div class="evcover">${cover?`<img loading="lazy" alt="" src="${thumbOf(cover.id)}">`:`<span>📍</span>`}<span class="chip evest est-${(e.estado||"Idea").toLowerCase()}">${esc(e.estado||"Idea")}</span></div>
+      <div class="evcover">${cover?`<img loading="lazy" alt="" src="${thumbOf(cover.id)}">`:`<span>📍</span>`}<span class="chip evest est-${(e.estado||"Idea").toLowerCase()}">${esc(e.estado||"Idea")}</span>${prioB(e.prioridad)}</div>
       <div class="evbody"><div class="hook">${esc(e.title||"Sin nombre")}</div>
       <div class="sub" style="font-size:12px">${evRange(e)}${e.lugar?" · "+esc(e.lugar):""}</div>
       <div class="row" style="gap:4px">${areaB(e.area)}${ck.length?`<span class="chip">✓ ${done}/${ck.length} tareas</span>`:""}${(e.fotos||[]).length?`<span class="chip">📷 ${e.fotos.length}</span>`:""}${(e.links||[]).length?`<span class="chip">🔗 ${e.links.length}</span>`:""}</div>
@@ -832,17 +837,18 @@ function vEv(){
 function fileToJpegB64(file,max=1600){return new Promise((res,rej)=>{const url=URL.createObjectURL(file);const img=new Image();img.onload=()=>{const k=Math.min(1,max/Math.max(img.width,img.height));const c=document.createElement("canvas");c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);res(c.toDataURL("image/jpeg",0.85).split(",")[1])};img.onerror=()=>{URL.revokeObjectURL(url);rej(new Error("No se pudo leer la imagen"))};img.src=url})}
 function openEv(id){
   const isNew=!S.eventos.find(e=>e.id===id);
-  const d=structuredClone(S.eventos.find(e=>e.id===id)||{id:uid(),title:"",date:"",dateEnd:"",lugar:"",estado:"Idea",area:"",objetivo:"",ideas:"",checklist:[],links:[],fotos:[]});
-  const read=()=>{const v=k=>{const el=frm.querySelector("#e_"+k);return el?el.value.trim():undefined};["title","date","dateEnd","lugar","estado","area","objetivo","ideas"].forEach(k=>{const x=v(k);if(x!==undefined)d[k]=x})};
+  const d=structuredClone(S.eventos.find(e=>e.id===id)||{id:uid(),title:"",date:"",dateEnd:"",lugar:"",estado:"Idea",prioridad:"",area:"",objetivo:"",ideas:"",checklist:[],links:[],fotos:[]});
+  const read=()=>{const v=k=>{const el=frm.querySelector("#e_"+k);return el?el.value.trim():undefined};["title","date","dateEnd","lugar","estado","prioridad","area","objetivo","ideas"].forEach(k=>{const x=v(k);if(x!==undefined)d[k]=x})};
   const draw=()=>{
-  frm.innerHTML=`<div class="mh"><h2>${isNew?"Nuevo evento":"Evento"}</h2><span class="sp"></span><span class="chip evest est-${(d.estado||"Idea").toLowerCase()}">${esc(d.estado||"Idea")}</span></div>
+  frm.innerHTML=`<div class="mh"><h2>${isNew?"Nuevo evento":"Evento"}</h2><span class="sp"></span>${prioB(d.prioridad)}<span class="chip evest est-${(d.estado||"Idea").toLowerCase()}">${esc(d.estado||"Idea")}</span></div>
   <div class="mb">
     <label class="full">Nombre del evento<input id="e_title" value="${esc(d.title)}" placeholder="Ej.: Feria de Usados de diciembre"></label>
     <label>Desde<input type="date" id="e_date" value="${esc(d.date)}"></label>
     <label>Hasta (si dura varios días)<input type="date" id="e_dateEnd" value="${esc(d.dateEnd)}"></label>
     <label>Lugar<input id="e_lugar" value="${esc(d.lugar)}" placeholder="Ej.: Patio de usados RG"></label>
     <label>Estado<select id="e_estado">${opt(EV_EST,d.estado)}</select></label>
-    <label class="full">Área<select id="e_area"><option value="">General</option>${Object.entries(AREAS).map(([k,v])=>`<option value="${k}" ${d.area===k?"selected":""}>${v.name}</option>`).join("")}</select></label>
+    <label>Prioridad<select id="e_prioridad"><option value="">Sin definir</option>${opt(EV_PRIO,d.prioridad)}</select></label>
+    <label>Área<select id="e_area"><option value="">General</option>${Object.entries(AREAS).map(([k,v])=>`<option value="${k}" ${d.area===k?"selected":""}>${v.name}</option>`).join("")}</select></label>
     <label class="full">Objetivo / descripción<textarea id="e_objetivo" placeholder="Qué queremos lograr, a quién apunta, qué incluye">${esc(d.objetivo)}</textarea></label>
     <div class="full"><div class="eyebrow" style="margin-bottom:6px">Checklist de tareas</div>
       <div class="cklist">${(d.checklist||[]).map((c,i)=>`<div class="ckrow"><button type="button" class="check ${c.ok?"on":""}" data-ckt="${i}" aria-label="Marcar"></button><input value="${esc(c.t)}" data-ckx="${i}" class="${c.ok?"ckdone":""}" aria-label="Tarea"><button type="button" class="btn ghost danger" data-ckd="${i}" aria-label="Quitar">✕</button></div>`).join("")}</div>
