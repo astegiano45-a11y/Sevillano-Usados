@@ -257,6 +257,25 @@ h2{font-size:18px;font-weight:700}
 .dch{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:4px;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
 .dch:hover,.dch:focus-visible{border-color:var(--accent);background:var(--accent-soft)}
 .dch .sub{font-size:12px}.dci{font-size:22px}
+.evgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin-top:14px}
+.evcard{padding:0;overflow:hidden;cursor:pointer;display:flex;flex-direction:column}
+.evcard:hover{border-color:var(--accent)}
+.evcover{position:relative;aspect-ratio:16/9;max-width:100%;background:var(--bg);display:grid;place-items:center;font-size:34px}
+.evcover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.evest{position:absolute;top:8px;left:8px;background:var(--surface);font-size:11px}
+.mh .evest{position:static}
+.est-confirmado{color:var(--accent)}.est-realizado{color:var(--ok)}.est-planificando{color:var(--prod)}
+.evbody{padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.cklist,.lklist{display:flex;flex-direction:column;gap:6px}
+.ckrow,.lkrow{display:flex;gap:8px;align-items:center}
+.ckrow input{flex:1}.ckdone{text-decoration:line-through;color:var(--muted)}
+.lkurl{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--accent)}
+.phgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.ph{position:relative;aspect-ratio:1;border-radius:8px;overflow:hidden;background:var(--bg);max-width:100%}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.phx{position:absolute;top:4px;right:4px;border:0;border-radius:50%;width:24px;height:24px;background:rgba(0,0,0,.6);color:#fff;cursor:pointer}
+.phadd{display:flex;flex-direction:column;align-items:center;justify-content:center;aspect-ratio:1;border:2px dashed var(--line);border-radius:8px;cursor:pointer;font-size:24px;color:var(--muted)}
+.phadd:hover{border-color:var(--accent);color:var(--accent)}
 .legend{display:flex;gap:8px;flex-wrap:wrap}
 /* kanban */
 .board{display:grid;grid-template-columns:repeat(6,minmax(200px,1fr));gap:12px;margin-top:16px;overflow-x:auto;padding-bottom:8px}
@@ -319,6 +338,7 @@ body{margin:0}
       <button role="tab" data-v="hoy" aria-selected="true">Inicio</button>
       <button role="tab" data-v="cal">Calendario</button>
       <button role="tab" data-v="prod">Producción</button>
+      <button role="tab" data-v="ev">Eventos</button>
       <button role="tab" data-v="ideas">Banco de ideas</button>
       <button role="tab" data-v="bib">Biblioteca</button>
       <button role="tab" data-v="rec">Recursos</button>
@@ -348,8 +368,8 @@ const REDES=["Instagram","TikTok","Facebook","WhatsApp","Radio","Diario","TV","P
 const DIAS=["Dom","Lun","Mar","Mié","Jue","Vie","Sáb"];
 const MESES=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
 
-const S={posts:[],tasks:[],ideas:[],refs:[],recursos:[],comentarios:[],drive:[],driveMeta:null,brand:null};
-const COLLS=["posts","tasks","ideas","refs","recursos","comentarios"];
+const S={posts:[],tasks:[],ideas:[],refs:[],recursos:[],comentarios:[],eventos:[],drive:[],driveMeta:null,brand:null};
+const COLLS=["posts","tasks","ideas","refs","recursos","comentarios","eventos"];
 let calMode=(()=>{try{return localStorage.getItem("cos_calmode")||"semana"}catch(e){return "semana"}})();
 let db=null, view="hoy", calMonth=new Date(), ideaFilter="all", calFilter="all";
 const DEF_IDV={
@@ -488,7 +508,7 @@ function openSync(){
   frm.onsubmit=async e=>{e.preventDefault();const u=frm.querySelector("#s_url").value.trim();
     if(!/^https:\/\/script\.google\.com\/.+\/exec$/.test(u)){toast("La URL tiene que empezar con script.google.com y terminar en /exec");return}
     sheetUrl=u;local.set("sheet",u);dlg.close();setStatus(false,"Sincronizando…");
-    const before={posts:S.posts,tasks:S.tasks,ideas:S.ideas,refs:S.refs,recursos:S.recursos,comentarios:S.comentarios};
+    const before={posts:S.posts,tasks:S.tasks,ideas:S.ideas,refs:S.refs,recursos:S.recursos,comentarios:S.comentarios,eventos:S.eventos};
     try{const j=await api({action:"all"});
       if(!(j.data.posts||[]).length&&before.posts.length){for(const k of COLLS)for(const it of (before[k]||[]))await api({action:"upsert",sheet:k,item:it});if(S.brand)await api({action:"upsert",sheet:"config",item:{id:"brand",...S.brand}});toast("Subimos tus datos a la planilla")}
       await pull();
@@ -519,7 +539,7 @@ function render(){
   document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.v===view));
   const m=document.getElementById("main");
   const gb=document.getElementById("gbadge");if(gb){const n=S.comentarios.filter(c=>c.estado!=="Resuelto").length;gb.textContent=n?" · "+n:""}
-  m.innerHTML=helpBar()+({hoy:vHoy,cal:vCal,prod:vProd,ideas:vIdeas,bib:vBib,rec:vRec,marca:vMarca,guia:vGuia})[view]();
+  m.innerHTML=helpBar()+({hoy:vHoy,cal:vCal,prod:vProd,ev:vEv,ideas:vIdeas,bib:vBib,rec:vRec,marca:vMarca,guia:vGuia})[view]();
   bind();
 }
 function vHoy(){
@@ -788,7 +808,92 @@ const GUIA=[
   p:["<b>Android</b>: abrí la página en Chrome → menú ⋮ → <b>Agregar a la pantalla principal</b> / <b>Instalar app</b>.","<b>iPhone</b>: abrí la página en <b>Safari</b> → botón Compartir (cuadrado con flecha) → <b>Agregar a pantalla de inicio</b>.","La primera vez, tocá arriba a la derecha y pegá la <b>URL de sincronización</b> que te pasa Franco."]}
 ];
 let gOpen=0,helpOpen=false;
+let evFilter="prox";
+const EV_EST=["Idea","Planificando","Confirmado","Realizado"];
+const netOf=l=>/instagram/i.test(l)?"Instagram":/tiktok/i.test(l)?"TikTok":/facebook|fb\.watch/i.test(l)?"Facebook":/youtu/i.test(l)?"YouTube":/drive\.google/i.test(l)?"Drive":"Link";
+const thumbOf=id=>`https://drive.google.com/thumbnail?id=${id}&sz=w600`;
+function evRange(e){if(!e.date)return "Sin fecha";return e.dateEnd&&e.dateEnd>e.date?`${fmtDay(e.date)} al ${fmtDay(e.dateEnd)}`:fmtDay(e.date)}
+function vEv(){
+  const t=todayS();const end=e=>e.dateEnd||e.date||"";
+  const list=S.eventos.filter(e=>evFilter==="all"||(evFilter==="prox"?(!e.date||end(e)>=t):end(e)<t&&e.date))
+    .sort((a,b)=>evFilter==="past"?((b.date||"")>(a.date||"")?1:-1):((a.date||"9")>(b.date||"9")?1:-1));
+  const f=(k,l)=>`<button aria-pressed="${evFilter===k}" data-evf="${k}">${l}</button>`;
+  return `<div class="row"><h1>Eventos</h1><span class="sp"></span><button class="btn pri" data-act="newev">+ Nuevo evento</button></div>
+  <p class="sub" style="margin:6px 0 0">Ferias, lanzamientos, test drives, acciones en la calle: fechas, tareas, ideas, fotos y videos de referencia en un solo lugar.</p>
+  <div class="filters">${f("prox","Próximos")}${f("past","Realizados")}${f("all","Todos")}</div>
+  <div class="evgrid">${list.map(e=>{const ck=e.checklist||[];const done=ck.filter(c=>c.ok).length;const cover=(e.fotos||[])[0];
+    return `<div class="card evcard" data-ev="${e.id}" tabindex="0">
+      <div class="evcover">${cover?`<img loading="lazy" alt="" src="${thumbOf(cover.id)}">`:`<span>📍</span>`}<span class="chip evest est-${(e.estado||"Idea").toLowerCase()}">${esc(e.estado||"Idea")}</span></div>
+      <div class="evbody"><div class="hook">${esc(e.title||"Sin nombre")}</div>
+      <div class="sub" style="font-size:12px">${evRange(e)}${e.lugar?" · "+esc(e.lugar):""}</div>
+      <div class="row" style="gap:4px">${areaB(e.area)}${ck.length?`<span class="chip">✓ ${done}/${ck.length} tareas</span>`:""}${(e.fotos||[]).length?`<span class="chip">📷 ${e.fotos.length}</span>`:""}${(e.links||[]).length?`<span class="chip">🔗 ${e.links.length}</span>`:""}</div>
+      ${ck.length?`<div class="gbar"><span style="width:${Math.round(done/ck.length*100)}%;${done===ck.length?"background:var(--ok)":""}"></span></div>`:""}</div></div>`}).join("")||`<div class="empty" style="grid-column:1/-1">${evFilter==="past"?"Todavía no hay eventos realizados.":"No hay eventos cargados. Tocá “+ Nuevo evento” para empezar a planificar el próximo."}</div>`}</div>`;
+}
+function fileToJpegB64(file,max=1600){return new Promise((res,rej)=>{const url=URL.createObjectURL(file);const img=new Image();img.onload=()=>{const k=Math.min(1,max/Math.max(img.width,img.height));const c=document.createElement("canvas");c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);res(c.toDataURL("image/jpeg",0.85).split(",")[1])};img.onerror=()=>{URL.revokeObjectURL(url);rej(new Error("No se pudo leer la imagen"))};img.src=url})}
+function openEv(id){
+  const isNew=!S.eventos.find(e=>e.id===id);
+  const d=structuredClone(S.eventos.find(e=>e.id===id)||{id:uid(),title:"",date:"",dateEnd:"",lugar:"",estado:"Idea",area:"",objetivo:"",ideas:"",checklist:[],links:[],fotos:[]});
+  const read=()=>{const v=k=>{const el=frm.querySelector("#e_"+k);return el?el.value.trim():undefined};["title","date","dateEnd","lugar","estado","area","objetivo","ideas"].forEach(k=>{const x=v(k);if(x!==undefined)d[k]=x})};
+  const draw=()=>{
+  frm.innerHTML=`<div class="mh"><h2>${isNew?"Nuevo evento":"Evento"}</h2><span class="sp"></span><span class="chip evest est-${(d.estado||"Idea").toLowerCase()}">${esc(d.estado||"Idea")}</span></div>
+  <div class="mb">
+    <label class="full">Nombre del evento<input id="e_title" value="${esc(d.title)}" placeholder="Ej.: Feria de Usados de diciembre"></label>
+    <label>Desde<input type="date" id="e_date" value="${esc(d.date)}"></label>
+    <label>Hasta (si dura varios días)<input type="date" id="e_dateEnd" value="${esc(d.dateEnd)}"></label>
+    <label>Lugar<input id="e_lugar" value="${esc(d.lugar)}" placeholder="Ej.: Patio de usados RG"></label>
+    <label>Estado<select id="e_estado">${opt(EV_EST,d.estado)}</select></label>
+    <label class="full">Área<select id="e_area"><option value="">General</option>${Object.entries(AREAS).map(([k,v])=>`<option value="${k}" ${d.area===k?"selected":""}>${v.name}</option>`).join("")}</select></label>
+    <label class="full">Objetivo / descripción<textarea id="e_objetivo" placeholder="Qué queremos lograr, a quién apunta, qué incluye">${esc(d.objetivo)}</textarea></label>
+    <div class="full"><div class="eyebrow" style="margin-bottom:6px">Checklist de tareas</div>
+      <div class="cklist">${(d.checklist||[]).map((c,i)=>`<div class="ckrow"><button type="button" class="check ${c.ok?"on":""}" data-ckt="${i}" aria-label="Marcar"></button><input value="${esc(c.t)}" data-ckx="${i}" class="${c.ok?"ckdone":""}" aria-label="Tarea"><button type="button" class="btn ghost danger" data-ckd="${i}" aria-label="Quitar">✕</button></div>`).join("")}</div>
+      <div class="row" style="margin-top:6px"><input id="e_newck" placeholder="Nueva tarea (ej.: pedir lonas, invitar influencers, reservar sonido)" style="flex:1"><button type="button" class="btn" data-cka>+ Agregar</button></div></div>
+    <label class="full">Ideas y notas<textarea id="e_ideas" style="min-height:100px" placeholder="Ideas para el evento, contenido a grabar, proveedores, presupuesto…">${esc(d.ideas)}</textarea></label>
+    <div class="full"><div class="eyebrow" style="margin-bottom:6px">Videos y links de referencia</div>
+      <div class="lklist">${(d.links||[]).map((l,i)=>`<div class="lkrow"><span class="chip">${netOf(l.url)}</span><a href="${esc(l.url)}" target="_blank" rel="noopener" class="lkurl">${esc(l.nota||l.url)}</a><button type="button" class="btn ghost danger" data-lkd="${i}" aria-label="Quitar">✕</button></div>`).join("")}</div>
+      <div class="row" style="margin-top:6px"><input id="e_newlk" placeholder="Pegá un link de Instagram, Facebook, TikTok o YouTube" style="flex:2;min-width:180px"><input id="e_newlkn" placeholder="Nota (opcional)" style="flex:1;min-width:120px"><button type="button" class="btn" data-lka>+ Agregar</button></div></div>
+    <div class="full"><div class="eyebrow" style="margin-bottom:6px">Fotos</div>
+      <div class="phgrid">${(d.fotos||[]).map((f,i)=>`<div class="ph"><a href="https://drive.google.com/file/d/${f.id}/view" target="_blank" rel="noopener"><img loading="lazy" alt="" src="${thumbOf(f.id)}"></a><button type="button" class="phx" data-phd="${i}" aria-label="Quitar foto">✕</button></div>`).join("")}
+        <label class="phadd"><input type="file" accept="image/*" multiple id="e_fotos" hidden><span>＋</span><span class="sub" style="font-size:11px">Subir fotos</span></label></div>
+      <div class="sub" id="e_upmsg" style="font-size:12px;margin-top:4px">${sheetUrl?"Se guardan en tu Google Drive (carpeta “Content OS · Eventos”).":"Para subir fotos la app tiene que estar sincronizada con Google Sheets."}</div></div>
+  </div>
+  <div class="mf">${isNew?"":`<button type="button" class="btn danger" data-del>Borrar</button>`}<button type="button" class="btn" data-evcal>📅 Pasar al calendario</button><span class="sp"></span><button type="button" class="btn" data-close>Cancelar</button><button class="btn pri">Guardar</button></div>`;
+  const q=sel=>frm.querySelector(sel);
+  frm.querySelectorAll("[data-ckt]").forEach(b=>b.onclick=()=>{read();const c=d.checklist[b.dataset.ckt];c.ok=!c.ok;draw()});
+  frm.querySelectorAll("[data-ckx]").forEach(el=>el.onchange=()=>{d.checklist[el.dataset.ckx].t=el.value});
+  frm.querySelectorAll("[data-ckd]").forEach(b=>b.onclick=()=>{read();d.checklist.splice(b.dataset.ckd,1);draw()});
+  const addCk=()=>{const v=q("#e_newck").value.trim();if(!v)return;read();d.checklist.push({t:v,ok:false});draw();q("#e_newck").focus()};
+  q("[data-cka]").onclick=addCk;q("#e_newck").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();addCk()}};
+  frm.querySelectorAll("[data-lkd]").forEach(b=>b.onclick=()=>{read();d.links.splice(b.dataset.lkd,1);draw()});
+  const addLk=()=>{const u=q("#e_newlk").value.trim();if(!/^https?:\/\//i.test(u)){toast("Pegá un link que empiece con http");return}read();d.links.push({url:u,nota:q("#e_newlkn").value.trim()});draw()};
+  q("[data-lka]").onclick=addLk;q("#e_newlk").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();addLk()}};
+  frm.querySelectorAll("[data-phd]").forEach(b=>b.onclick=()=>{read();d.fotos.splice(b.dataset.phd,1);draw()});
+  q("#e_fotos").onchange=async e=>{const files=[...e.target.files];if(!files.length)return;if(!sheetUrl){toast("Primero conectá la sincronización (arriba a la derecha)");return}
+    read();const msg=q("#e_upmsg");let n=0;
+    for(const f of files){msg.textContent=`Subiendo ${n+1} de ${files.length}…`;
+      try{const b64=await fileToJpegB64(f);const j=await api({action:"upload",name:(d.title||"evento")+" - "+f.name.replace(/\.[^.]+$/,"")+".jpg",mime:"image/jpeg",data:b64});d.fotos.push({id:j.id,nombre:f.name});n++}
+      catch(err){toast(/desconocida/i.test(String(err.message))?"Falta actualizar el código en Apps Script para subir fotos":"No se pudo subir "+f.name);break}}
+    draw();if(n){toast(`${n} foto${n>1?"s":""} subida${n>1?"s":""}. Guardá el evento.`)}};
+  q("[data-evcal]").onclick=()=>{read();if(!d.date){toast("Poné la fecha del evento primero");return}
+    const tid="ev_"+d.id;const prev=S.tasks.find(x=>x.id===tid)||{};
+    save("tasks",{...prev,id:tid,title:d.title||"Evento",tipo:"evento",date:d.date,dateEnd:d.dateEnd||"",time:prev.time||"",lugar:d.lugar||"",notas:d.objetivo||"",aviso:""});toast("Agregado al calendario (te avisa el día anterior)")};
+  frm.onsubmit=e=>{e.preventDefault();read();if(!d.title){q("#e_title").focus();toast("Ponele un nombre al evento");return}
+    if(d.dateEnd&&d.date&&d.dateEnd<d.date){toast("La fecha Hasta tiene que ser después de Desde");return}
+    save("eventos",d);const tid="ev_"+d.id;const tk=S.tasks.find(x=>x.id===tid);if(tk&&d.date)save("tasks",{...tk,title:d.title,date:d.date,dateEnd:d.dateEnd||"",lugar:d.lugar||""});
+    dlg.close();toast("Evento guardado")};
+  wireModal(()=>{remove("eventos",d.id);toast("Evento borrado")});
+  };
+  draw();dlg.showModal();
+}
 const TABHELP={
+ ev:["Eventos","La planificación de cada evento: fechas, tareas, ideas, fotos y videos de referencia.",[
+  ["+ Nuevo evento","Crea un evento con nombre, fechas (puede durar varios días), lugar, estado y área."],
+  ["Estado","Idea → Planificando → Confirmado → Realizado. Se ve como etiqueta de color en cada tarjeta."],
+  ["Checklist","Las tareas para que salga el evento (lonas, sonido, invitaciones…). La barra muestra cuántas van hechas."],
+  ["Ideas y notas","Todo lo que se les ocurra: contenido a grabar, proveedores, presupuesto."],
+  ["Links","Videos de Instagram, Facebook, TikTok o YouTube de referencia o del evento mismo."],
+  ["Fotos","Se suben desde la compu o el celular y quedan guardadas en tu Google Drive."],
+  ["Pasar al calendario","Crea el evento en el Calendario (y en Google Calendar) con aviso el día anterior."],
+  ["Próximos / Realizados","Filtra los que vienen y los que ya pasaron, para tener el historial con sus fotos."]]],
  hoy:["Inicio","Tu tablero de la semana: qué hay que publicar, cómo van con el objetivo y qué tenés hoy.",[
   ["Registrar lo publicado (botón azul)","Cuando suben algo a Instagram, lo registran acá para que cuente. Pegás el link y listo."],
   ["+ Planificar","Crea una publicación para una fecha futura."],
@@ -1147,7 +1252,7 @@ function wireModal(onDel){
 function bind(){
   const m=document.getElementById("main");
   m.onclick=e=>{
-    const t=e.target.closest("[data-toggle],[data-move],[data-post],[data-task],[data-idea],[data-pick],[data-dayadd],[data-newpost],[data-act],[data-go],[data-regp],[data-tocounter],[data-cplus],[data-cminus],[data-cday],[data-help],[data-hex],[data-gi],[data-cm],[data-cmo],[data-ref],[data-rec],[data-use],[data-bt],[data-rt],[data-dm],[data-dun],[data-dclear],[data-dtop],[data-cal],[data-mode],[data-calf],[data-areaf],[data-ideaf],[data-ideaa],[data-addsub],[data-addmeta],[data-madd],[data-mdel]");if(!t)return;
+    const t=e.target.closest("[data-toggle],[data-move],[data-post],[data-task],[data-idea],[data-pick],[data-dayadd],[data-newpost],[data-act],[data-go],[data-regp],[data-tocounter],[data-cplus],[data-cminus],[data-cday],[data-help],[data-hex],[data-gi],[data-cm],[data-cmo],[data-ref],[data-rec],[data-ev],[data-evf],[data-use],[data-bt],[data-rt],[data-dm],[data-dun],[data-dclear],[data-dtop],[data-cal],[data-mode],[data-calf],[data-areaf],[data-ideaf],[data-ideaa],[data-addsub],[data-addmeta],[data-madd],[data-mdel]");if(!t)return;
     const d=t.dataset;
     if(d.toggle){e.stopPropagation();const x=S.tasks.find(x=>x.id===d.toggle);save("tasks",{...x,done:!x.done});return}
     if(d.move){e.stopPropagation();const p=S.posts.find(x=>x.id===d.move);save("posts",{...p,estado:d.to});return}
@@ -1166,6 +1271,9 @@ function bind(){
     if(d.cday){const c=parse(cDay||todayS());c.setDate(c.getDate()+Number(d.cday));const n=ymd(c);cDay=n>todayS()?todayS():n;render();return}
     if(d.act==="newref")return openRef(null,"");
     if(d.act==="newrec")return openRec(null);
+    if(d.act==="newev")return openEv(null);
+    if(d.ev)return openEv(d.ev);
+    if(d.evf){evFilter=d.evf;render();return}
     if(d.ref)return openRef(d.ref);
     if(d.rec)return openRec(d.rec);
     if(d.use)return openUse(d.use);
@@ -1197,7 +1305,7 @@ function bind(){
     if(d.mdel!==undefined){const b=structuredClone(brand());b.mails.splice(Number(d.mdel),1);saveBrand(b);return}
     if(d.addmeta!==undefined){const b=structuredClone(brand());b.metas=[...b.metas,"Nueva meta"];saveBrand(b);return}
   };
-  m.onkeydown=e=>{if(e.key==="Enter"&&e.target.matches(".slot")){e.target.click()}};
+  m.onkeydown=e=>{if(e.key==="Enter"&&e.target.matches(".slot,.evcard")){e.target.click()}};
   m.querySelectorAll("[data-mf]").forEach(el=>el.onchange=()=>{const b=structuredClone(brand());const i=Number(el.dataset.mi);const f=el.dataset.mf;
     if(f==="email"){const v=el.value.trim();if(v&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)){toast("Revisá el mail: "+v);return}b.mails[i].email=v}else b.mails[i][f]=el.checked;saveBrand(b)});
   const md=m.querySelector("#m_drive");if(md)md.onchange=()=>{const b=structuredClone(brand());b.driveFolder=md.value.trim();saveBrand(b);toast("Guardado. La Biblioteca se llena en la próxima actualización (cada hora).")};

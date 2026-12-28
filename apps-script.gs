@@ -15,7 +15,8 @@ const SHEETS = {
   refs: ['id', 'titulo', 'pilar', 'actualizado', 'json'],
   recursos: ['id', 'categoria', 'titulo', 'actualizado', 'json'],
   drive: ['id', 'nombre', 'carpeta', 'tipo', 'fecha', 'json'],
-  comentarios: ['id', 'tipo', 'paso', 'texto', 'estado', 'actualizado', 'json']
+  comentarios: ['id', 'tipo', 'paso', 'texto', 'estado', 'actualizado', 'json'],
+  eventos: ['id', 'fecha', 'titulo', 'estado', 'lugar', 'actualizado', 'json']
 };
 
 const PILARES = { valor: 'Valor', exp: 'Experiencia', prod: 'Producto' };
@@ -32,6 +33,16 @@ function doPost(e) {
     if (body.action === 'all') return json_({ ok: true, data: readAll_() });
     if (!SHEETS[body.sheet] || body.sheet === 'drive') return json_({ ok: false, error: 'Hoja desconocida' });
     if (body.action === 'upsert') { const isNewCm = body.sheet === 'comentarios' && findRow_(sheet_('comentarios'), body.item.id) < 0; upsert_(body.sheet, body.item); if (isNewCm) try { avisoComentario_(body.item); } catch (e) {} try { calSync_(body.sheet, body.item); } catch (e) {} return json_({ ok: true }); }
+    if (body.action === 'upload') {
+      const props = PropertiesService.getScriptProperties();
+      let folder = null; const fid = props.getProperty('eventsFolder');
+      try { if (fid) folder = DriveApp.getFolderById(fid); } catch (e) {}
+      if (!folder) { folder = DriveApp.createFolder('Content OS · Eventos'); props.setProperty('eventsFolder', folder.getId()); }
+      const blob = Utilities.newBlob(Utilities.base64Decode(body.data), body.mime || 'image/jpeg', body.name || 'foto.jpg');
+      const file = folder.createFile(blob);
+      file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+      return json_({ ok: true, id: file.getId() });
+    }
     if (body.action === 'inc') {
       const sh = sheet_(body.sheet); const r = findRow_(sh, body.id); const col = SHEETS[body.sheet].indexOf('json') + 1;
       let it = r > 0 ? JSON.parse(sh.getRange(r, col).getValue() || '{}') : Object.assign({}, body.base || {}, { id: body.id });
