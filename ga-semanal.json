@@ -1,6 +1,6 @@
 {
   "sitio": "sevillanousados.com.ar",
-  "nota": "Datos de Google Analytics (propiedad Sevillano Usados). Se agrega una semana nueva cada martes. La más nueva va al final.",
+  "nota": "Datos de Google Analytics (propiedad Sevillano Usados). Se agrega una semana nueva cada martes. La más nueva va al final. \"dias\" = [fecha, usuarios, usuarios nuevos] de cada día.",
   "semanas": [
     {
       "desde": "2026-12-21",
@@ -12,13 +12,71 @@
       "whatsappPersonas": 11,
       "sesiones": 189,
       "fuentes": [
-        ["Directo (escriben la dirección o guardado)", 98],
-        ["Google (búsqueda orgánica)", 41],
-        ["Instagram (link en bio / historias)", 20],
-        ["Facebook (l.facebook.com)", 14],
-        ["Instagram (l.instagram.com)", 10],
-        ["Facebook celular (m.facebook.com)", 4],
-        ["Facebook (facebook.com)", 2]
+        [
+          "Directo (escriben la dirección o guardado)",
+          98
+        ],
+        [
+          "Google (búsqueda orgánica)",
+          41
+        ],
+        [
+          "Instagram (link en bio / historias)",
+          20
+        ],
+        [
+          "Facebook (l.facebook.com)",
+          14
+        ],
+        [
+          "Instagram (l.instagram.com)",
+          10
+        ],
+        [
+          "Facebook celular (m.facebook.com)",
+          4
+        ],
+        [
+          "Facebook (facebook.com)",
+          2
+        ]
+      ],
+      "dias": [
+        [
+          "2026-12-21",
+          32,
+          18
+        ],
+        [
+          "2026-12-22",
+          32,
+          11
+        ],
+        [
+          "2026-12-23",
+          24,
+          14
+        ],
+        [
+          "2026-12-24",
+          12,
+          4
+        ],
+        [
+          "2026-12-25",
+          8,
+          5
+        ],
+        [
+          "2026-12-26",
+          15,
+          11
+        ],
+        [
+          "2026-12-27",
+          11,
+          8
+        ]
       ]
     }
   ]

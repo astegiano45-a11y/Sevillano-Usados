@@ -247,6 +247,19 @@ h2{font-size:18px;font-weight:700}
 .cbtns{display:flex;gap:6px;margin-top:4px}
 .cbtns .btn{width:44px;height:40px;padding:0;font-size:20px}
 .cbtns .btn:disabled{opacity:.35;cursor:default}
+.ctab{display:flex;flex-direction:column;gap:6px;overflow-x:auto}
+.crow{display:grid;grid-template-columns:150px repeat(4,minmax(112px,1fr));gap:8px;align-items:center;min-width:600px}
+.chead .ch{display:flex;align-items:center;justify-content:center;gap:6px;font-weight:700;font-size:13px}
+.chead .cic{font-size:18px}
+.cacc{display:flex;align-items:center;gap:8px;font-weight:700;font-size:13px}
+.cacc .sw{width:10px;height:10px;border-radius:50%;flex:none}
+.ccell{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:6px;border-radius:12px;background:var(--bg);border:1px solid var(--line)}
+.ccell.on{background:var(--accent-soft);border-color:transparent}
+.ccell .btn{width:40px;height:38px;padding:0;font-size:20px}
+.ccell .btn:disabled{opacity:.35;cursor:default}
+.crow .cn{font-size:24px;text-align:center}
+.ctot{border-top:1px solid var(--line);padding-top:6px}
+.ctot .cn{font-size:22px}
 .grow{display:grid;grid-template-columns:minmax(150px,260px) 1fr auto;align-items:center;gap:12px;padding:6px 0;border-top:1px solid var(--line)}
 .grow:first-of-type{border-top:0}
 .gl{font-size:13px;font-weight:600}.gv{font-variant-numeric:tabular-nums;font-size:13px;white-space:nowrap}
@@ -402,6 +415,7 @@ function gaHtml(){
       <div class="card stat"><div class="eyebrow">Tiempo medio en la página</div><div class="n" style="font-size:22px">${esc(w.tiempoInteraccion)}</div></div>
       <div class="card stat"><div class="eyebrow">Clics en WhatsApp</div><div class="n">${w.whatsappClicks}</div><div class="sub" style="font-size:11px">${w.whatsappPersonas} personas (${String(pct).replace(".",",")} % de las visitas)</div>${dif(w.whatsappClicks,pv&&pv.whatsappClicks)}</div>
     </div>
+    ${w.dias&&w.dias.length?(()=>{const m=Math.max(...w.dias.map(x=>x[1]),1);const DN=["Dom","Lun","Mar","Mié","Jue","Vie","Sáb"];return `<h3 style="margin:16px 0 4px;font-size:14px">Día por día <span class="sub" style="font-weight:400">(usuarios · nuevos)</span></h3>${w.dias.map(x=>`<div class="src"><span>${DN[parse(x[0]).getDay()]} ${dm(x[0])} <span class="sub" style="font-size:11px">· ${x[2]} nuevos</span></span><span class="bar"><span style="width:${Math.round(x[1]/m*100)}%"></span></span><b>${x[1]}</b></div>`).join("")}`})():""}
     <h3 style="margin:16px 0 4px;font-size:14px">¿De dónde vinieron? <span class="sub" style="font-weight:400">(${tot} visitas)</span></h3>
     ${w.fuentes.map(f=>`<div class="src"><span>${esc(f[0])}</span><span class="bar"><span style="width:${Math.round(f[1]/mx*100)}%"></span></span><b>${f[1]}</b></div>`).join("")}
     <p class="sub" style="font-size:11px;margin-top:10px">Se actualiza solo cada martes. Las visitas del equipo todavía se cuentan hasta que se active el filtro de tráfico interno.</p>
@@ -953,7 +967,7 @@ const TABHELP={
   ["Registrar lo publicado (botón azul)","Cuando suben algo a Instagram, lo registran acá para que cuente. Pegás el link y listo."],
   ["+ Planificar","Crea una publicación para una fecha futura."],
   ["+ Tarea / reunión","Carga reuniones, eventos, recordatorios o tareas con fecha. Te avisa en el celular."],
-  ["Hoy subimos","El contador del día: tocá + cada vez que suben una historia, reel, carrusel o placa. Con las flechas ‹ › cargás días anteriores. Es lo más rápido para registrar."],["Registrar con link","Para un reel o carrusel importante: pegás el link de Instagram y elegís cuál publicación planificada era (así cuenta el pilar)."],["¿Cómo vamos esta semana?","Cada fila muestra cuánto llevan contra lo que pidió Romina, con ✅ cuando se cumple. Las historias y placas se cuentan aparte de las publicaciones. Los círculos marcan si ya hubo historia, reels o carruseles, una de cada pilar y cuántas placas. Verde = cumplido; borde rojo = hay algo atrasado."],
+  ["Hoy subimos","El contador del día, separado por cuenta (Sevillano, Plan Óvalo y Usados Exclusivos): tocá + en la fila de la cuenta cada vez que suben una historia, reel, carrusel o placa. Abajo se ve el total de las 3. Con las flechas ‹ › cargás días anteriores. Es lo más rápido para registrar."],["Registrar con link","Para un reel o carrusel importante: pegás el link de Instagram y elegís cuál publicación planificada era (así cuenta el pilar)."],["¿Cómo vamos esta semana?","Cada fila muestra cuánto llevan contra lo que pidió Romina, con ✅ cuando se cumple. Las historias y placas se cuentan aparte de las publicaciones. Los círculos marcan si ya hubo historia, reels o carruseles, una de cada pilar y cuántas placas. Verde = cumplido; borde rojo = hay algo atrasado."],
   ["Google Analytics · página de usados","Los números de la semana pasada de sevillanousados.com.ar: cuántas personas entraron, cuántas eran nuevas, cuánto tiempo se quedaron, cuántas tocaron WhatsApp y de dónde llegaron. Se actualiza cada martes."],
   ["Publicaciones / Historias / Placas este mes","El conteo del mes de cada tipo de trabajo. Todo lo registrado (uno por uno o con carga rápida) suma acá."],
   ["En producción","Cuántas están en marcha (Guion, Grabado o Editado)."],
@@ -1240,15 +1254,23 @@ function pickIdea(date,pk){
 }
 let cDay=null;
 const CF=[["Historia","Historias","📱"],["Reel","Reels","🎬"],["Carrusel","Carruseles","🖼️"],["Placa","Placas","🪧"]];
+const CTAS=[["","Sevillano","tradicional"],["ovalo","Plan Óvalo","ovalo"],["usados","Usados Exclusivos","usados"]];
+const cId=(d,k,c)=>`q_${d}_${k}${c?"_"+c:""}`;
 function counterHtml(){const d=cDay||todayS();const isT=d===todayS();
+  const nOf=(k,c)=>{const r=S.posts.find(p=>p.id===cId(d,k,c));return r?qty(r):0};
+  const tot=k=>CTAS.reduce((n,[c])=>n+nOf(k,c),0);
   return `<div class="counter"><div class="row"><h2>Hoy subimos</h2><span class="sp"></span><button class="btn ghost" data-cday="-1" aria-label="Día anterior">‹</button><b class="cdate">${isT?"Hoy":fmtDay(d)}</b><button class="btn ghost" data-cday="1" aria-label="Día siguiente" ${isT?"disabled":""}>›</button></div>
-  <p class="sub" style="margin:2px 0 10px;font-size:12px">Cada vez que suben algo, tocá el <b>+</b> azul de lo que subieron. ¿Te olvidaste de otro día? Cambiá la fecha con <b>‹ ›</b>.</p>
-  <div class="cgrid">${CF.map(([k,l,ic])=>{const r=S.posts.find(p=>p.id===`q_${d}_${k}`);const n=r?qty(r):0;return `<div class="cbox ${n?"on":""}"><span class="cic">${ic}</span><span class="cl">${l}</span><span class="cn">${n}</span><div class="cbtns"><button class="btn" data-cminus="${k}" aria-label="Restar ${l}" ${n?"":"disabled"}>−</button><button class="btn pri" data-cplus="${k}" aria-label="Sumar ${l}">+</button></div></div>`}).join("")}</div></div>`}
-function bump(k,delta){const d=cDay||todayS();const id=`q_${d}_${k}`;const i=S.posts.findIndex(p=>p.id===id);const r=i>=0?S.posts[i]:null;
+  <p class="sub" style="margin:2px 0 10px;font-size:12px">Cada vez que suben algo, tocá el <b>+</b> en la fila de la cuenta donde lo subieron. ¿Te olvidaste de otro día? Cambiá la fecha con <b>‹ ›</b>.</p>
+  <div class="ctab">
+    <div class="crow chead"><span></span>${CF.map(([k,l,ic])=>`<span class="ch"><span class="cic">${ic}</span>${l}</span>`).join("")}</div>
+    ${CTAS.map(([c,name,col])=>`<div class="crow"><span class="cacc"><span class="sw ab-${col}"></span>${name}</span>${CF.map(([k,l])=>{const n=nOf(k,c);return `<div class="ccell ${n?"on":""}"><button class="btn" data-cminus="${k}" data-cacc="${c}" aria-label="Restar ${l} en ${name}" ${n?"":"disabled"}>−</button><span class="cn">${n}</span><button class="btn pri" data-cplus="${k}" data-cacc="${c}" aria-label="Sumar ${l} en ${name}">+</button></div>`}).join("")}</div>`).join("")}
+    <div class="crow ctot"><span class="cacc">Total de las 3</span>${CF.map(([k])=>`<b class="cn">${tot(k)}</b>`).join("")}</div>
+  </div></div>`}
+function bump(k,delta,c){c=c||"";const d=cDay||todayS();const id=cId(d,k,c);const i=S.posts.findIndex(p=>p.id===id);const r=i>=0?S.posts[i]:null;
   const cur=r?(Number(r.cantidad)||0):0;const n=Math.max(0,cur+delta);if(n===cur)return;
-  const l=CF.find(x=>x[0]===k)[1];
-  const base={id,title:"",date:d,formato:k,pilar:"",area:"",red:"Instagram",estado:"Publicado",rapida:true,label:l};
-  if(!n){S.posts.splice(i,1)}else{const it={...(r||base),cantidad:n,title:`${n} ${n>1?l.toLowerCase():k.toLowerCase()}`,updated:new Date().toISOString()};if(r)S.posts[i]=it;else S.posts.push(it)}
+  const l=CF.find(x=>x[0]===k)[1];const acc=CTAS.find(x=>x[0]===c);
+  const base={id,title:"",date:d,formato:k,pilar:"",area:c==="ovalo"?"ovalo":c==="usados"?"usados":"",cuenta:acc[1],red:"Instagram",estado:"Publicado",rapida:true,label:l};
+  if(!n){S.posts.splice(i,1)}else{const it={...(r||base),cantidad:n,title:`${n} ${n>1?l.toLowerCase():k.toLowerCase()}${c?" · "+acc[1]:""}`,updated:new Date().toISOString()};if(r)S.posts[i]=it;else S.posts.push(it)}
   persist();render();
   push({action:"inc",sheet:"posts",id,delta:n-cur,base});
 }
@@ -1322,8 +1344,8 @@ function bind(){
     if(d.act==="quick")return openQuick();
     if(d.regp)return openReg("",d.regp);
     if(d.tocounter!==undefined){const c=document.querySelector(".counter");c.scrollIntoView({behavior:"smooth",block:"center"});c.classList.add("flash");setTimeout(()=>c.classList.remove("flash"),1600);return}
-    if(d.cplus){bump(d.cplus,1);return}
-    if(d.cminus){bump(d.cminus,-1);return}
+    if(d.cplus){bump(d.cplus,1,d.cacc);return}
+    if(d.cminus){bump(d.cminus,-1,d.cacc);return}
     if(d.cday){const c=parse(cDay||todayS());c.setDate(c.getDate()+Number(d.cday));const n=ymd(c);cDay=n>todayS()?todayS():n;render();return}
     if(d.act==="newref")return openRef(null,"");
     if(d.act==="newrec")return openRec(null);
