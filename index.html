@@ -1305,7 +1305,7 @@ function counterHtml(){const d=cDay||todayS();const isT=d===todayS();const wk=cW
   const nDay=(k,c,dd)=>{const r=S.posts.find(p=>p.id===cId(dd,k,c));return r?qty(r):0};
   const nOf=(k,c,per)=>per==="dia"?nDay(k,c,d):wk.reduce((n,dd)=>n+nDay(k,c,dd),0);
   const tot=(k,per)=>CTAS.reduce((n,[c])=>n+nOf(k,c,per),0);
-  return `<div class="counter"><div class="row"><h2>Hoy subimos</h2><span class="sp"></span><button class="btn ghost" data-cday="-1" aria-label="Día anterior">‹</button><b class="cdate">${isT?"Hoy":fmtDay(d)}</b><button class="btn ghost" data-cday="1" aria-label="Día siguiente" ${isT?"disabled":""}>›</button></div>
+  return `<div class="counter"><div class="row"><h2>Hoy subimos</h2><img src="meta-logo.svg" alt="Meta" style="height:18px;width:auto;background:#fff;padding:4px 7px;border-radius:6px;box-sizing:content-box"><span class="sp"></span><button class="btn ghost" data-cday="-1" aria-label="Día anterior">‹</button><b class="cdate">${isT?"Hoy":fmtDay(d)}</b><button class="btn ghost" data-cday="1" aria-label="Día siguiente" ${isT?"disabled":""}>›</button></div>
   <p class="sub" style="margin:2px 0 10px;font-size:12px">Tocá el <b>+</b> en la fila de la cuenta donde lo subieron. Las <b>historias</b> se cuentan por día; los <b>reels</b> y <b>carruseles</b>, por semana (${fmtDay(cWeek(d)[0])} al ${fmtDay(cWeek(d)[6])}). ¿Te olvidaste de otro día? Cambiá la fecha con <b>‹ ›</b>.</p>
   <div class="ctab">
     <div class="crow chead"><span></span>${CFC.map(([k,l,ic,per])=>`<span class="ch"><span class="cic">${ic}</span>${l}<span class="sub" style="font-weight:400;font-size:11px">· ${per==="dia"?(isT?"hoy":"ese día"):"semana"}</span></span>`).join("")}</div>
