@@ -1,0 +1,25 @@
+{
+  "sitio": "sevillanousados.com.ar",
+  "nota": "Datos de Google Analytics (propiedad Sevillano Usados). Se agrega una semana nueva cada martes. La más nueva va al final.",
+  "semanas": [
+    {
+      "desde": "2026-12-21",
+      "hasta": "2026-12-27",
+      "usuariosActivos": 94,
+      "usuariosNuevos": 71,
+      "tiempoInteraccion": "3 min 11 s",
+      "whatsappClicks": 25,
+      "whatsappPersonas": 11,
+      "sesiones": 189,
+      "fuentes": [
+        ["Directo (escriben la dirección o guardado)", 98],
+        ["Google (búsqueda orgánica)", 41],
+        ["Instagram (link en bio / historias)", 20],
+        ["Facebook (l.facebook.com)", 14],
+        ["Instagram (l.instagram.com)", 10],
+        ["Facebook celular (m.facebook.com)", 4],
+        ["Facebook (facebook.com)", 2]
+      ]
+    }
+  ]
+}
