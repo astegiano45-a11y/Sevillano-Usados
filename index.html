@@ -433,9 +433,11 @@ function vRedoo(){
   const dia=s=>new Date(s).toLocaleDateString("es-AR",{...tz,day:"2-digit",month:"2-digit"});
   const hora=s=>new Date(s).toLocaleTimeString("es-AR",{...tz,hour:"2-digit",minute:"2-digit",hour12:false});
   const rango=r=>`${dia(r.fin)} de ${hora(r.inicio)} a ${hora(r.fin)}`;
-  const stat=(lbl,n,prev)=>`<div class="card stat"><div class="eyebrow">${lbl}</div><div class="n">${Number(n)||0}</div>${prev!=null?`<div class="sub" style="font-size:11px">Antes: ${Number(prev)||0}</div>`:""}</div>`;
+  const DET="https://claude.ai/artifact/Gygk7yWn9AZa2JJKPWDQkP#detalle";
+  const abrir=`href="${DET}" target="_blank" rel="noopener" style="color:inherit;text-decoration:none"`;
+  const stat=(lbl,n,prev)=>`<a ${abrir} class="card stat"><div class="eyebrow">${lbl}</div><div class="n">${Number(n)||0}</div>${prev!=null?`<div class="sub" style="font-size:11px">Antes: ${Number(prev)||0}</div>`:""}<div class="sub" style="font-size:11px">Ver mensajes →</div></a>`;
   const suma=k=>{const t={};R.forEach(r=>Object.entries(r[k]||{}).forEach(([n,c])=>t[n]=(t[n]||0)+Number(c||0)));return Object.entries(t).sort((a,b)=>b[1]-a[1])};
-  const barras=(titulo,l)=>{const mx=Math.max(...l.map(x=>x[1]),1);return `<div class="card ga"><h2>${titulo}</h2>${l.length?l.map(([n,c])=>`<div class="src"><span>${esc(n)}</span><span class="bar"><span style="width:${Math.round(c/mx*100)}%"></span></span><b>${c}</b></div>`).join(""):`<p class="sub" style="margin-top:8px">Sin casos por ahora.</p>`}</div>`};
+  const barras=(titulo,l)=>{const mx=Math.max(...l.map(x=>x[1]),1);return `<div class="card ga"><h2>${titulo}</h2>${l.length?l.map(([n,c])=>`<a ${abrir} class="src"><span>${esc(n)}</span><span class="bar"><span style="width:${Math.round(c/mx*100)}%"></span></span><b>${c}</b></a>`).join(""):`<p class="sub" style="margin-top:8px">Sin casos por ahora.</p>`}</div>`};
   return head+`
   <p class="sub" style="margin:6px 0 0">Última revisión: ${rango(u)}</p>
   <div class="stats">${stat("Conversaciones",u.conversaciones,pv&&pv.conversaciones)}${stat("Errores del bot",u.errores_bot,pv&&pv.errores_bot)}${stat("Clientes sin atender",u.sin_atender,pv&&pv.sin_atender)}</div>
@@ -1038,6 +1040,7 @@ const TABHELP={
   ["Avisos por mail","Quién recibe el resumen diario, semanal y mensual."]]],
  redoo:["Redoo","Cómo viene el bot de ventas, según las revisiones automáticas de sus conversaciones.",[
   ["Última revisión","Conversaciones leídas, errores del bot y clientes que quedaron sin atender. Abajo de cada número, el de la revisión anterior."],
+  ["Ver los mensajes","Tocá un número o una barra para abrir el dashboard privado, donde están los casos con sus mensajes."],
   ["Errores y problemas","Suma de todas las revisiones, agrupada por tipo."]]],
  guia:["Guía","Cómo usar la app paso a paso, y el lugar para dejar dudas o sugerencias.",[
   ["Pasos","Tocá cada uno para ver el detalle."],
