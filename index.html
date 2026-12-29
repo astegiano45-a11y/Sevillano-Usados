@@ -353,6 +353,7 @@ textarea{min-height:80px;resize:vertical}
 @media(prefers-reduced-motion:no-preference){.kcard,.slot,.item{transition:border-color .15s,transform .15s}.kcard:hover{transform:translateY(-1px)}}
 body{margin:0}
 [hidden]{display:none!important}
+button[data-v="redoo"] img{display:block;height:15px;width:auto}button[data-v="redoo"][aria-selected="true"] img{filter:brightness(0) invert(1)}
 </style>
 </head>
 <body>
@@ -371,7 +372,7 @@ body{margin:0}
       <button role="tab" data-v="bib">Biblioteca</button>
       <button role="tab" data-v="rec">Recursos</button>
       <button role="tab" data-v="marca">Marca</button>
-      <button role="tab" data-v="redoo">Redoo</button>
+      <button role="tab" data-v="redoo" aria-label="Redoo"><img src="redoo-logo.png" alt="Redoo"></button>
       <button role="tab" data-v="guia">Guía<span id="gbadge"></span></button>
     </nav>
   </div>
