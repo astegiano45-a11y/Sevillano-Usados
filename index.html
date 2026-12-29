@@ -434,15 +434,18 @@ function vRedoo(){
   const hora=s=>new Date(s).toLocaleTimeString("es-AR",{...tz,hour:"2-digit",minute:"2-digit",hour12:false});
   const rango=r=>`${dia(r.fin)} de ${hora(r.inicio)} a ${hora(r.fin)}`;
   const DET="https://claude.ai/artifact/Gygk7yWn9AZa2JJKPWDQkP#detalle";
-  const abrir=`href="${DET}" target="_blank" rel="noopener" style="color:inherit;text-decoration:none"`;
-  const stat=(lbl,n,prev)=>`<a ${abrir} class="card stat"><div class="eyebrow">${lbl}</div><div class="n">${Number(n)||0}</div>${prev!=null?`<div class="sub" style="font-size:11px">Antes: ${Number(prev)||0}</div>`:""}<div class="sub" style="font-size:11px">Ver mensajes →</div></a>`;
+  const fino='style="font-size:12px;margin-top:6px"';
+  const privado=`<div ${fino}><a href="${DET}" target="_blank" rel="noopener">Ver los mensajes (privado)</a></div>`;
+  const linea=(n,c)=>`<div class="row" style="font-size:12px;margin-top:6px;flex-wrap:nowrap"><span>${esc(n)}</span><span class="sp"></span><b>${Number(c)||0}</b></div>`;
+  const desglose=o=>{const l=Object.entries(o||{});return l.length?l.map(([n,c])=>linea(n,c)).join(""):`<p class="sub" ${fino}>Sin casos en la última revisión.</p>`};
+  const stat=(lbl,n,prev,adentro)=>`<details class="card stat"><summary style="cursor:pointer;list-style:none"><div class="eyebrow">${lbl}</div><div class="n">${Number(n)||0}</div>${prev!=null?`<div class="sub" style="font-size:11px">Antes: ${Number(prev)||0}</div>`:""}<div class="sub" style="font-size:11px">Ver detalle ▾</div></summary>${adentro}</details>`;
   const suma=k=>{const t={};R.forEach(r=>Object.entries(r[k]||{}).forEach(([n,c])=>t[n]=(t[n]||0)+Number(c||0)));return Object.entries(t).sort((a,b)=>b[1]-a[1])};
-  const barras=(titulo,l)=>{const mx=Math.max(...l.map(x=>x[1]),1);return `<div class="card ga"><h2>${titulo}</h2>${l.length?l.map(([n,c])=>`<a ${abrir} class="src"><span>${esc(n)}</span><span class="bar"><span style="width:${Math.round(c/mx*100)}%"></span></span><b>${c}</b></a>`).join(""):`<p class="sub" style="margin-top:8px">Sin casos por ahora.</p>`}</div>`};
+  const barras=(titulo,k)=>{const l=suma(k),mx=Math.max(...l.map(x=>x[1]),1);return `<div class="card ga"><h2>${titulo}</h2>${l.length?l.map(([n,c])=>`<details><summary class="src" style="cursor:pointer;list-style:none"><span>${esc(n)}</span><span class="bar"><span style="width:${Math.round(c/mx*100)}%"></span></span><b>${c}</b></summary><div style="padding:0 0 10px 12px">${R.filter(r=>(r[k]||{})[n]).reverse().map(r=>linea(rango(r),r[k][n])).join("")}${privado}</div></details>`).join(""):`<p class="sub" style="margin-top:8px">Sin casos por ahora.</p>`}</div>`};
   return head+`
   <p class="sub" style="margin:6px 0 0">Última revisión: ${rango(u)}</p>
-  <div class="stats">${stat("Conversaciones",u.conversaciones,pv&&pv.conversaciones)}${stat("Errores del bot",u.errores_bot,pv&&pv.errores_bot)}${stat("Clientes sin atender",u.sin_atender,pv&&pv.sin_atender)}</div>
-  ${barras("Errores del bot por regla (total)",suma("errores"))}
-  ${barras("Problemas de atención (total)",suma("atencion"))}
+  <div class="stats" style="align-items:start">${stat("Conversaciones",u.conversaciones,pv&&pv.conversaciones,linea("Errores del bot",u.errores_bot)+linea("Sin atender",u.sin_atender))}${stat("Errores del bot",u.errores_bot,pv&&pv.errores_bot,desglose(u.errores)+privado)}${stat("Clientes sin atender",u.sin_atender,pv&&pv.sin_atender,desglose(u.atencion)+privado)}</div>
+  ${barras("Errores del bot por regla (total)","errores")}
+  ${barras("Problemas de atención (total)","atencion")}
   <div class="card ga"><h2>Revisiones</h2>${R.slice(-20).reverse().map(r=>`<div class="row" style="margin-top:8px;font-size:13px"><span>${rango(r)}</span><span class="sp"></span><span class="sub">${Number(r.conversaciones)||0} conversaciones · ${Number(r.errores_bot)||0} errores · ${Number(r.sin_atender)||0} sin atender</span></div>`).join("")}</div>
   <p class="sub" style="font-size:11px;margin-top:10px">Acá van solo totales, sin datos de clientes ni asesores. <a href="https://claude.ai/artifact/Gygk7yWn9AZa2JJKPWDQkP" target="_blank" rel="noopener">Ver el detalle en el dashboard privado</a>.</p>`;
 }
