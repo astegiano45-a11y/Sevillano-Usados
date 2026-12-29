@@ -1,5 +1,5 @@
 {
-  "nota": "Revisiones del bot de Redoo. Archivo público: solo totales, sin datos de clientes ni asesores. La más nueva va al final.",
+  "nota": "Revisiones del bot de Redoo. Archivo público: sin mensajes, sin nombres y sin teléfonos completos (solo los últimos 4 números). La más nueva va al final.",
   "revisiones": [
     {
       "id": "2026-12-29-1653",
@@ -15,7 +15,44 @@
       "atencion": {
         "Esperando asesor": 2,
         "Quedó en la bolsa": 1
-      }
+      },
+      "casos": [
+        {
+          "hora": "2026-12-29T15:33:00-03:00",
+          "tipo": "Error del bot",
+          "cliente": "…0906",
+          "regla": "5 · Inventa o mezcla unidades",
+          "espera_min": null
+        },
+        {
+          "hora": "2026-12-29T16:32:00-03:00",
+          "tipo": "Error del bot",
+          "cliente": "…1924",
+          "regla": "4 · Ficha técnica sin que la pidan",
+          "espera_min": null
+        },
+        {
+          "hora": "2026-12-29T15:36:00-03:00",
+          "tipo": "Sin atender",
+          "cliente": "…0906",
+          "regla": "Esperando asesor",
+          "espera_min": 77
+        },
+        {
+          "hora": "2026-12-29T11:08:00-03:00",
+          "tipo": "Sin atender",
+          "cliente": "…9877",
+          "regla": "Esperando asesor",
+          "espera_min": 305
+        },
+        {
+          "hora": "2026-12-29T12:53:00-03:00",
+          "tipo": "Sin atender",
+          "cliente": "…0244",
+          "regla": "Quedó en la bolsa",
+          "espera_min": null
+        }
+      ]
     }
   ]
 }
