@@ -371,6 +371,7 @@ body{margin:0}
       <button role="tab" data-v="bib">Biblioteca</button>
       <button role="tab" data-v="rec">Recursos</button>
       <button role="tab" data-v="marca">Marca</button>
+      <button role="tab" data-v="redoo">Redoo</button>
       <button role="tab" data-v="guia">Guía<span id="gbadge"></span></button>
     </nav>
   </div>
@@ -420,6 +421,28 @@ function gaHtml(){
     ${w.fuentes.map(f=>`<div class="src"><span>${esc(f[0])}</span><span class="bar"><span style="width:${Math.round(f[1]/mx*100)}%"></span></span><b>${f[1]}</b></div>`).join("")}
     <p class="sub" style="font-size:11px;margin-top:10px">Se actualiza solo cada martes. Las visitas del equipo todavía se cuentan hasta que se active el filtro de tráfico interno.</p>
   </div>`;
+}
+let REDOO=null, redooErr=false;
+async function loadRedoo(){try{const r=await fetch("redoo.json?v="+Date.now(),{cache:"no-store"});if(!r.ok)throw 0;REDOO=await r.json();redooErr=false}catch(e){redooErr=true}if(view==="redoo")render()}
+function vRedoo(){
+  const head=`<div class="row"><h1>Redoo · bot de ventas</h1></div>`;
+  const R=((REDOO&&REDOO.revisiones)||[]).slice().sort((a,b)=>String(a.fin).localeCompare(String(b.fin)));
+  if(!R.length)return head+`<div class="card" style="margin-top:14px">${redooErr?"No se pudieron cargar las revisiones. Probá recargar la página.":REDOO?"Todavía no hay revisiones cargadas.":"Cargando…"}</div>`;
+  const u=R[R.length-1],pv=R.length>1?R[R.length-2]:null;
+  const tz={timeZone:"America/Argentina/Ushuaia"};
+  const dia=s=>new Date(s).toLocaleDateString("es-AR",{...tz,day:"2-digit",month:"2-digit"});
+  const hora=s=>new Date(s).toLocaleTimeString("es-AR",{...tz,hour:"2-digit",minute:"2-digit",hour12:false});
+  const rango=r=>`${dia(r.fin)} de ${hora(r.inicio)} a ${hora(r.fin)}`;
+  const stat=(lbl,n,prev)=>`<div class="card stat"><div class="eyebrow">${lbl}</div><div class="n">${Number(n)||0}</div>${prev!=null?`<div class="sub" style="font-size:11px">Antes: ${Number(prev)||0}</div>`:""}</div>`;
+  const suma=k=>{const t={};R.forEach(r=>Object.entries(r[k]||{}).forEach(([n,c])=>t[n]=(t[n]||0)+Number(c||0)));return Object.entries(t).sort((a,b)=>b[1]-a[1])};
+  const barras=(titulo,l)=>{const mx=Math.max(...l.map(x=>x[1]),1);return `<div class="card ga"><h2>${titulo}</h2>${l.length?l.map(([n,c])=>`<div class="src"><span>${esc(n)}</span><span class="bar"><span style="width:${Math.round(c/mx*100)}%"></span></span><b>${c}</b></div>`).join(""):`<p class="sub" style="margin-top:8px">Sin casos por ahora.</p>`}</div>`};
+  return head+`
+  <p class="sub" style="margin:6px 0 0">Última revisión: ${rango(u)}</p>
+  <div class="stats">${stat("Conversaciones",u.conversaciones,pv&&pv.conversaciones)}${stat("Errores del bot",u.errores_bot,pv&&pv.errores_bot)}${stat("Clientes sin atender",u.sin_atender,pv&&pv.sin_atender)}</div>
+  ${barras("Errores del bot por regla (total)",suma("errores"))}
+  ${barras("Problemas de atención (total)",suma("atencion"))}
+  <div class="card ga"><h2>Revisiones</h2>${R.slice(-20).reverse().map(r=>`<div class="row" style="margin-top:8px;font-size:13px"><span>${rango(r)}</span><span class="sp"></span><span class="sub">${Number(r.conversaciones)||0} conversaciones · ${Number(r.errores_bot)||0} errores · ${Number(r.sin_atender)||0} sin atender</span></div>`).join("")}</div>
+  <p class="sub" style="font-size:11px;margin-top:10px">Acá van solo totales, sin datos de clientes ni asesores. <a href="https://claude.ai/artifact/Gygk7yWn9AZa2JJKPWDQkP" target="_blank" rel="noopener">Ver el detalle en el dashboard privado</a>.</p>`;
 }
 let db=null, view="hoy", calMonth=new Date(), ideaFilter="all", calFilter="all";
 const DEF_IDV={
@@ -538,6 +561,7 @@ async function init(){
   if(!has)persist();
   render();
   loadGA();
+  loadRedoo();
   if(!sheetUrl){setStatus(false,"Sin sincronizar · tocá para conectar");importIdeas();return}
   setStatus(false,"Sincronizando…");
   await pull();
@@ -590,7 +614,7 @@ function render(){
   document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.v===view));
   const m=document.getElementById("main");
   const gb=document.getElementById("gbadge");if(gb){const n=S.comentarios.filter(c=>c.estado!=="Resuelto").length;gb.textContent=n?" · "+n:""}
-  m.innerHTML=helpBar()+({hoy:vHoy,cal:vCal,prod:vProd,ev:vEv,ideas:vIdeas,bib:vBib,rec:vRec,marca:vMarca,guia:vGuia})[view]();
+  m.innerHTML=helpBar()+({hoy:vHoy,cal:vCal,prod:vProd,ev:vEv,ideas:vIdeas,bib:vBib,rec:vRec,marca:vMarca,redoo:vRedoo,guia:vGuia})[view]();
   bind();
 }
 function vHoy(){
@@ -1012,6 +1036,9 @@ const TABHELP={
   ["Objetivo semanal","Cuántas publicaciones, historias, reels o carruseles y placas por semana."],
   ["Carpeta de Drive","El link de la carpeta que se muestra en Biblioteca."],
   ["Avisos por mail","Quién recibe el resumen diario, semanal y mensual."]]],
+ redoo:["Redoo","Cómo viene el bot de ventas, según las revisiones automáticas de sus conversaciones.",[
+  ["Última revisión","Conversaciones leídas, errores del bot y clientes que quedaron sin atender. Abajo de cada número, el de la revisión anterior."],
+  ["Errores y problemas","Suma de todas las revisiones, agrupada por tipo."]]],
  guia:["Guía","Cómo usar la app paso a paso, y el lugar para dejar dudas o sugerencias.",[
   ["Pasos","Tocá cada uno para ver el detalle."],
   ["¿No se entiende?","Dejá un comentario en ese paso: Franco recibe un mail y te responde acá."],

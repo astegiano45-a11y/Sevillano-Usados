@@ -1,0 +1,21 @@
+{
+  "nota": "Revisiones del bot de Redoo. Archivo público: solo totales, sin datos de clientes ni asesores. La más nueva va al final.",
+  "revisiones": [
+    {
+      "id": "2026-12-29-1653",
+      "inicio": "2026-12-29T12:53:00-03:00",
+      "fin": "2026-12-29T16:53:00-03:00",
+      "conversaciones": 5,
+      "errores_bot": 2,
+      "sin_atender": 3,
+      "errores": {
+        "5 · Inventa o mezcla unidades": 1,
+        "4 · Ficha técnica sin que la pidan": 1
+      },
+      "atencion": {
+        "Esperando asesor": 2,
+        "Quedó en la bolsa": 1
+      }
+    }
+  ]
+}
