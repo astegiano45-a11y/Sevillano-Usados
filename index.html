@@ -106,6 +106,7 @@ h2{font-size:18px;font-weight:700}
 .oldt summary{cursor:pointer;font-weight:700}
 .ga .stats{margin-top:12px;grid-template-columns:repeat(4,1fr)}
 @media(max-width:620px){.ga .stats{grid-template-columns:repeat(2,1fr)}}
+.ga .ga-main{border:2px solid #25D366}
 .ga .dif{font-size:11px;font-weight:700;margin-top:2px}
 .ga .dif.up{color:var(--ok)} .ga .dif.down{color:var(--warn)}
 .ga .src{display:grid;grid-template-columns:minmax(0,1fr) 120px 36px;gap:8px;align-items:center;font-size:13px;margin-top:6px}
@@ -416,6 +417,21 @@ const COLLS=["posts","tasks","ideas","refs","recursos","comentarios","eventos"];
 let calMode=(()=>{try{return localStorage.getItem("cos_calmode")||"semana"}catch(e){return "semana"}})();
 let GA=null;
 async function loadGA(){try{const r=await fetch("ga-semanal.json?v="+Date.now(),{cache:"no-store"});if(r.ok){GA=await r.json();if(view==="hoy")render()}}catch(e){}}
+function gaHoy(){
+  const g=S.gaDia;if(!g||!g.cur)return gaHtml(false);
+  const dm=s=>{const [y,m,d]=s.split("-");return d+"/"+m};const DN=["dom","lun","mar","mié","jue","vie","sáb"];const dl=s=>DN[parse(s).getDay()]+" "+dm(s);
+  const c=g.cur,p=g.prev||{};
+  const cmp=(a,b)=>{if(b==null)return "";if(!b)return `<div class="dif">semana pasada: ${b}</div>`;const pc=Math.round((a-b)/b*100);return `<div class="dif ${pc>=0?"up":"down"}">${pc>=0?"▲":"▼"} ${Math.abs(pc)}% · semana pasada: ${b}</div>`};
+  const rng=c.desde===c.hasta?dl(c.desde):`${dl(c.desde)} al ${dl(c.hasta)}`;
+  return `<div class="card ga"><div class="row"><h2 class="ga-title"><svg viewBox="0 0 192 192" aria-hidden="true"><path fill="#F9AB00" d="M130,29v132c0,14.77,10.19,23,21,23c10,0,21-7,21-23V30c0-13.54-10-22-21-22S130,17.33,130,29z"/><path fill="#E37400" d="M75,96v65c0,14.77,10.19,23,21,23c10,0,21-7,21-23V97c0-13.54-10-22-21-22S75,84.33,75,96z"/><circle fill="#E37400" cx="41" cy="163" r="21"/></svg><span>Analytics</span><img src="logo-usados.png" alt="Sevillano Usados"></h2><span class="sp"></span><span class="sub" style="font-size:12px">Esta semana: ${rng} · comparado con los mismos días de la semana pasada</span></div>
+    <div class="stats">
+      <div class="card stat ga-main"><div class="eyebrow">Clics en WhatsApp</div><div class="n">${c.whatsappClicks}</div><div class="sub" style="font-size:11px">${c.whatsappPersonas} personas</div>${cmp(c.whatsappClicks,p.whatsappClicks)}</div>
+      <div class="card stat"><div class="eyebrow">Visitas (usuarios)</div><div class="n">${c.usuarios}</div>${cmp(c.usuarios,p.usuarios)}</div>
+      <div class="card stat"><div class="eyebrow">Usuarios nuevos</div><div class="n">${c.nuevos}</div>${cmp(c.nuevos,p.nuevos)}</div>
+      <div class="card stat"><div class="eyebrow">Tiempo medio en la página</div><div class="n" style="font-size:22px">${esc(c.tiempo||"")}</div>${p.tiempo?`<div class="dif">semana pasada: ${esc(p.tiempo)}</div>`:""}</div>
+    </div>
+    <div class="row" style="margin-top:10px"><span class="sub" style="font-size:12px">Se actualiza todos los días (hasta ayer). Día por día y de dónde vinieron, en Resultados.</span><span class="sp"></span><button class="btn" data-go="res">Ver detalle →</button></div></div>`;
+}
 function gaHtml(full){
   const W=GA&&GA.semanas||[];if(!W.length)return "";
   const w=W[W.length-1],pv=W.length>1?W[W.length-2]:null;
@@ -425,10 +441,10 @@ function gaHtml(full){
   const tot=w.sesiones||w.fuentes.reduce((n,f)=>n+f[1],0);const mx=Math.max(...w.fuentes.map(f=>f[1]),1);
   return `<div class="card ga"><div class="row"><h2 class="ga-title"><svg viewBox="0 0 192 192" aria-hidden="true"><path fill="#F9AB00" d="M130,29v132c0,14.77,10.19,23,21,23c10,0,21-7,21-23V30c0-13.54-10-22-21-22S130,17.33,130,29z"/><path fill="#E37400" d="M75,96v65c0,14.77,10.19,23,21,23c10,0,21-7,21-23V97c0-13.54-10-22-21-22S75,84.33,75,96z"/><circle fill="#E37400" cx="41" cy="163" r="21"/></svg><span>Analytics</span><img src="logo-usados.png" alt="Sevillano Usados"></h2><span class="sp"></span><span class="sub" style="font-size:12px">Semana del ${dm(w.desde)} al ${dm(w.hasta)}</span></div>
     <div class="stats">
+      <div class="card stat ga-main"><div class="eyebrow">Clics en WhatsApp</div><div class="n">${w.whatsappClicks}</div><div class="sub" style="font-size:11px">${w.whatsappPersonas} personas (${String(pct).replace(".",",")} % de las visitas)</div>${dif(w.whatsappClicks,pv&&pv.whatsappClicks)}</div>
       <div class="card stat"><div class="eyebrow">Usuarios activos</div><div class="n">${w.usuariosActivos}</div>${dif(w.usuariosActivos,pv&&pv.usuariosActivos)}</div>
       <div class="card stat"><div class="eyebrow">Usuarios nuevos</div><div class="n">${w.usuariosNuevos}</div>${dif(w.usuariosNuevos,pv&&pv.usuariosNuevos)}</div>
       <div class="card stat"><div class="eyebrow">Tiempo medio en la página</div><div class="n" style="font-size:22px">${esc(w.tiempoInteraccion)}</div></div>
-      <div class="card stat"><div class="eyebrow">Clics en WhatsApp</div><div class="n">${w.whatsappClicks}</div><div class="sub" style="font-size:11px">${w.whatsappPersonas} personas (${String(pct).replace(".",",")} % de las visitas)</div>${dif(w.whatsappClicks,pv&&pv.whatsappClicks)}</div>
     </div>
     ${!full?`<div class="row" style="margin-top:10px"><span class="sub" style="font-size:12px">Día por día y de dónde vinieron, en Resultados.</span><span class="sp"></span><button class="btn" data-go="res">Ver detalle →</button></div></div>`:""}
     ${!full?"":(w.dias&&w.dias.length?(()=>{const m=Math.max(...w.dias.map(x=>x[1]),1);const DN=["Dom","Lun","Mar","Mié","Jue","Vie","Sáb"];return `<h3 style="margin:16px 0 4px;font-size:14px">Día por día <span class="sub" style="font-weight:400">(usuarios · nuevos)</span></h3>${w.dias.map(x=>`<div class="src"><span>${DN[parse(x[0]).getDay()]} ${dm(x[0])} <span class="sub" style="font-size:11px">· ${x[2]} nuevos</span></span><span class="bar"><span style="width:${Math.round(x[1]/m*100)}%"></span></span><b>${x[1]}</b></div>`).join("")}`})():"")+`
@@ -560,7 +576,7 @@ function applyInc(body,j){
   else{const it={...j.item,cantidad:Math.max(0,(Number(j.item.cantidad)||0)+pend)};if(i>=0)S.posts[i]=it;else if(it.cantidad)S.posts.push(it)}
   persist();render();
 }
-function persist(){COLLS.forEach(k=>local.set(k,S[k]));local.set("brand",S.brand);local.set("drive",S.drive);local.set("driveMeta",S.driveMeta)}
+function persist(){COLLS.forEach(k=>local.set(k,S[k]));local.set("brand",S.brand);local.set("drive",S.drive);local.set("driveMeta",S.driveMeta);local.set("gaDia",S.gaDia||null)}
 async function save(coll,item){
   item={...item,updated:new Date().toISOString()};
   const i=S[coll].findIndex(x=>x.id===item.id);
@@ -580,13 +596,13 @@ async function pull(){
     const j=await api({action:"all"});
     if(outbox.length||Date.now()-lastWrite<8000)return;
     COLLS.forEach(k=>S[k]=j.data[k]||[]);S.drive=j.data.drive||[];S.driveMeta=(j.data.config||[]).find(x=>x.id==="drivemeta")||null;
-    const b=(j.data.config||[]).find(x=>x.id==="brand");S.imports=(j.data.config||[]).find(x=>x.id==="imports")||null;S.brand=b||S.brand;
+    const b=(j.data.config||[]).find(x=>x.id==="brand");S.imports=(j.data.config||[]).find(x=>x.id==="imports")||null;S.gaDia=(j.data.config||[]).find(x=>x.id==="ga_diario")||S.gaDia||null;S.brand=b||S.brand;
     persist();render();setStatus(true,"Sincronizado con Google Sheets");
   }catch(e){setStatus(false,"Sin conexión: mostrando la copia de este navegador")}
 }
 async function init(){
   const has=local.get("posts");
-  COLLS.forEach(k=>S[k]=local.get(k)||(has?[]:(SEED[k]||[])));S.brand=local.get("brand");S.drive=local.get("drive")||[];S.driveMeta=local.get("driveMeta");
+  COLLS.forEach(k=>S[k]=local.get(k)||(has?[]:(SEED[k]||[])));S.brand=local.get("brand");S.drive=local.get("drive")||[];S.driveMeta=local.get("driveMeta");S.gaDia=local.get("gaDia");
   if(!has)persist();
   render();
   loadGA();
@@ -693,7 +709,7 @@ function vHoy(){
       ${row("Publicaciones (reels, carruseles, feed)",tot,g)}${row("Reels o carruseles",f,gf)}${row("Historias",h,gh)}${row("Placas",pl,gp)}
       <div class="grow"><span class="gl"><span class="gdot ${Object.keys(PIL).every(k=>D.some(p=>p.pilar===k))?"on":""}">${Object.keys(PIL).every(k=>D.some(p=>p.pilar===k))?"✓":""}</span>Un contenido de cada pilar</span><span class="gchecks">${Object.entries(PIL).map(([k,v])=>{const on=D.some(p=>p.pilar===k);return on?`<span class="gc on">✓ ${v.short}</span>`:`<button class="gc gcb" data-regp="${k}" title="Registrar un contenido de ${v.short}">+ ${v.short}</button>`}).join("")}</span></div>
       <div class="gmsg">${all?"🎉 ¡Objetivo de la semana cumplido!":late?`⚠️ Hay ${late} publicación${late>1?"es":""} aprobada${late>1?"s":""} que se pasó de fecha.`:`Se completa solo. ¿Subieron algo? <button class="linkb" data-tocounter>Tocá el <b>+</b> en el recuadro azul de arriba ↑</button> · ¿Era de un pilar? Tocá <b>+ Valor</b>, <b>+ Experiencia</b> o <b>+ Producto</b>.`}</div></div>`})()}
-  ${gaHtml()}
+  ${gaHoy()}
   <div class="today-grid">
     <section><h2 style="margin-bottom:10px">Publicaciones L · M · V</h2><div class="week">${slots}</div>
       ${atras.length?`<h2 style="margin:22px 0 10px">Atrasadas</h2><div class="list">${atras.map(p=>`<div class="item" data-post="${p.id}"><span class="when">${fmtDay(p.date)}</span><div class="txt"><div class="t">${esc(p.title)}</div><div class="row">${pillOf(p.pilar)}<span class="chip">${esc(p.estado)}</span></div></div></div>`).join("")}</div>`:""}
