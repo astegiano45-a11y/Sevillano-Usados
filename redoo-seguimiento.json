@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-30T20:15:00-03:00",
+ "actualizado": "2026-12-30T20:20:00-03:00",
  "reglas": {
   "1 · Da o promete precios": [
    "Hecho",
@@ -22,8 +22,8 @@
    "Depende de Redoo. Está en el informe."
   ],
   "12 · Horario o dirección mal": [
-   "Pendiente",
-   "Sucursales tiene cargado 9 a 20 y la pregunta frecuente dice otro horario."
+   "Hecho",
+   "Pregunta frecuente corregida con el horario de Río Grande."
   ],
   "Esperando asesor": [
    "Descartado",
