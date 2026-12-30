@@ -131,6 +131,7 @@ h2{font-size:18px;font-weight:700}
 .cell.today .num b{background:var(--accent);color:#fff;border-radius:6px;padding:0 6px}
 .cell .add{border:0;background:none;color:var(--muted);cursor:pointer;font-size:16px;line-height:1;padding:0 4px;opacity:0}
 .cell:hover .add,.cell:focus-within .add{opacity:1}
+.cell{cursor:pointer} .cell .more,.cell .rut{font-size:11px;font-weight:700;color:var(--muted);padding:1px 6px} .cell .more{color:var(--accent)} .daylist{display:flex;flex-direction:column;gap:8px}
 .ev{font-size:11.5px;font-weight:600;padding:3px 6px;border-radius:6px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ev.valor{background:var(--valor-soft);color:var(--valor)} .ev.exp{background:var(--exp-soft);color:var(--exp)} .ev.prod{background:var(--prod-soft);color:var(--prod)}
 .ev.task{background:var(--bg);color:var(--fg);border:1px solid var(--line)}
@@ -716,7 +717,13 @@ function evHtml(s,detail){
   const ps=calFilter==="tasks"?[]:S.posts.filter(p=>p.date===s&&(calFilter==="all"||p.pilar===calFilter)&&(areaFilter==="all"||p.area===areaFilter||(!p.area&&areaFilter==="general")));
   const ts=areaFilter!=="all"?[]:calFilter==="all"||calFilter==="tasks"?S.tasks.filter(x=>occ(x,s)).sort((a,b)=>(a.time||"")>(b.time||"")?1:-1):[];
   const done=p=>p.estado==="Publicado"||p.estado==="Multimedios";
-  if(!detail)return ps.map(p=>`<div class="ev ${p.pilar||"task"} ${done(p)?"pubd":""}" data-post="${p.id}" title="${esc((p.area?AREAS[p.area].short+" · ":"")+p.title)}">${areaB(p.area)}${esc(p.title)}</div>`).join("")+ts.map(x=>{const o=occ(x,s);const sp=o.len?` span ${o.first?"s-first":""} ${o.last?"s-last":""}`:"";return `<div class="ev task k-${x.tipo||"tarea"}-bg${sp} ${x.done&&!x.repeat?"pubd":""}" data-task="${x.id}" title="${esc(x.title)}">${x.repeat?"↻ ":""}${o.first||!o.len?(x.time?x.time+" ":"")+esc(x.title):"…"+esc(x.title)}</div>`}).join("");
+  if(!detail){
+    const tk=x=>{const o=occ(x,s);const sp=o.len?` span ${o.first?"s-first":""} ${o.last?"s-last":""}`:"";return `<div class="ev task k-${x.tipo||"tarea"}-bg${sp} ${x.done&&!x.repeat?"pubd":""}" data-task="${x.id}" title="${esc(x.title)}">${o.first||!o.len?(x.time?x.time+" ":"")+esc(x.title):"…"+esc(x.title)}</div>`};
+    const rut=ts.filter(x=>x.repeat);
+    const items=ps.map(p=>`<div class="ev ${p.pilar||"task"} ${done(p)?"pubd":""}" data-post="${p.id}" title="${esc((p.area?AREAS[p.area].short+" · ":"")+p.title)}">${areaB(p.area)}${esc(p.title)}</div>`).concat(ts.filter(x=>!x.repeat).map(tk));
+    const max=rut.length?2:3, shown=items.length>max+(rut.length?0:0)?max:items.length, rest=items.length-shown;
+    return items.slice(0,shown).join("")+(rest?`<div class="more" data-openday="${s}">+${rest} más</div>`:"")+(rut.length?`<div class="rut" data-openday="${s}">↻ ${rut.length} ${rut.length>1?"rutinas":"rutina"}</div>`:"");
+  }
   return ps.map(p=>`<div class="wev ${p.pilar||""}" data-post="${p.id}"><div class="wt ${done(p)?"pubd":""}">${esc(p.title)}</div><div class="row" style="gap:4px">${areaB(p.area)}${p.sub?`<span class="chip">${esc(p.sub)}</span>`:""}<span class="chip">${esc(p.estado||"Idea")}</span><span class="chip">${esc(p.formato||"")}${p.red?" · "+esc(p.red):""}</span></div>${p.gancho?`<div class="wg">“${esc(p.gancho)}”</div>`:""}</div>`).join("")
    +ts.map(x=>{const o=occ(x,s);return `<div class="wev task k-${x.tipo||"tarea"}-bg ${x.done&&!x.repeat?"pubd":""}" data-task="${x.id}"><div class="kind k-${x.tipo||"tarea"}">${x.time?x.time+" · ":""}${esc(x.tipo||"tarea")}${o.len?` · día ${o.i+1}/${o.len+1}`:""}${x.repeat?" · ↻":""}</div><div class="wt">${esc(x.title)}</div>${x.lugar?`<div class="wg">${esc(x.lugar)}</div>`:""}</div>`}).join("");
 }
@@ -738,7 +745,7 @@ function vCal(){
     const first=new Date(y,mo,1);const start=new Date(first);start.setDate(1-((first.getDay()+6)%7));let cells="";
     for(let i=0;i<42;i++){const d=new Date(start);d.setDate(start.getDate()+i);const s=ymd(d);const out=d.getMonth()!==mo;
       if(i>=35&&out&&d.getDate()>7)break;const pk=pillarForDate(s);
-      cells+=`<div class="cell ${out?"out":""} ${s===t?"today":""}"><div class="num"><b>${DIAS[d.getDay()]} ${d.getDate()}</b>${pk?`<span class="tag" style="color:var(--${pk})">${PIL[pk].short}</span>`:""}<button class="add" data-dayadd="${s}" aria-label="Agregar en ${s}">+</button></div>${evHtml(s,false)}</div>`;}
+      cells+=`<div class="cell ${out?"out":""} ${s===t?"today":""}" data-openday="${s}"><div class="num"><b>${DIAS[d.getDay()]} ${d.getDate()}</b>${pk?`<span class="tag" style="color:var(--${pk})">${PIL[pk].short}</span>`:""}<button class="add" data-dayadd="${s}" aria-label="Agregar en ${s}">+</button></div>${evHtml(s,false)}</div>`;}
     title=`<span style="text-transform:capitalize">${MESES[mo]}</span> ${y}`;
     body=`<div class="cal-head">${["Lun","Mar","Mié","Jue","Vie","Sáb","Dom"].map(d=>`<div>${d}</div>`).join("")}</div><div class="cal">${cells}</div>`;
   }
@@ -1214,6 +1221,16 @@ function openPost(id,date,from){
   wireModal(()=>{remove("posts",p.id);toast("Publicación borrada")});
   dlg.showModal();
 }
+function openDay(date){
+  frm.innerHTML=`<div class="mh"><h2 style="text-transform:capitalize">${fmtDay(date)}</h2></div>
+  <div class="mb"><div class="full daylist">${evHtml(date,true)||`<div class="wempty">Sin nada cargado</div>`}</div></div>
+  <div class="mf"><button type="button" class="btn" data-dclose>Cerrar</button><button type="button" class="btn pri" data-dadd>+ Agregar</button></div>`;
+  frm.onsubmit=e=>e.preventDefault();
+  frm.querySelector("[data-dclose]").onclick=()=>dlg.close();
+  frm.querySelector("[data-dadd]").onclick=()=>{dlg.close();openDayAdd(date)};
+  frm.querySelector(".daylist").onclick=e=>{const t=e.target.closest("[data-post],[data-task]");if(!t)return;dlg.close();t.dataset.post?openPost(t.dataset.post):openTask(t.dataset.task)};
+  dlg.showModal();
+}
 function openDayAdd(date){
   const pk=pillarForDate(date);
   frm.innerHTML=`<div class="mh"><h2>¿Qué querés agregar el ${fmtDay(date)}?</h2></div>
@@ -1387,7 +1404,7 @@ function wireModal(onDel){
 function bind(){
   const m=document.getElementById("main");
   m.onclick=e=>{
-    const t=e.target.closest("[data-toggle],[data-move],[data-post],[data-task],[data-idea],[data-pick],[data-dayadd],[data-newpost],[data-act],[data-go],[data-regp],[data-tocounter],[data-cplus],[data-cminus],[data-cday],[data-help],[data-hex],[data-gi],[data-cm],[data-cmo],[data-ref],[data-rec],[data-ev],[data-evf],[data-use],[data-bt],[data-rt],[data-dm],[data-dun],[data-dclear],[data-dtop],[data-cal],[data-mode],[data-calf],[data-areaf],[data-ideaf],[data-ideaa],[data-addsub],[data-addmeta],[data-madd],[data-mdel]");if(!t)return;
+    const t=e.target.closest("[data-toggle],[data-move],[data-post],[data-task],[data-idea],[data-pick],[data-dayadd],[data-openday],[data-newpost],[data-act],[data-go],[data-regp],[data-tocounter],[data-cplus],[data-cminus],[data-cday],[data-help],[data-hex],[data-gi],[data-cm],[data-cmo],[data-ref],[data-rec],[data-ev],[data-evf],[data-use],[data-bt],[data-rt],[data-dm],[data-dun],[data-dclear],[data-dtop],[data-cal],[data-mode],[data-calf],[data-areaf],[data-ideaf],[data-ideaa],[data-addsub],[data-addmeta],[data-madd],[data-mdel]");if(!t)return;
     const d=t.dataset;
     if(d.toggle){e.stopPropagation();const x=S.tasks.find(x=>x.id===d.toggle);save("tasks",{...x,done:!x.done});return}
     if(d.move){e.stopPropagation();const p=S.posts.find(x=>x.id===d.move);save("posts",{...p,estado:d.to});return}
@@ -1396,6 +1413,7 @@ function bind(){
     if(d.idea)return openIdea(d.idea);
     if(d.pick)return pickIdea(d.pick,d.pk);
     if(d.dayadd)return openDayAdd(d.dayadd);
+    if(d.openday)return openDay(d.openday);
     if(d.newpost)return openPost(null,d.newpost);
     if(d.act==="reg")return openReg("");
     if(d.act==="quick")return openQuick();
