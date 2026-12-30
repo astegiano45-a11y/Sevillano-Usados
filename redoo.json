@@ -122,6 +122,125 @@
           "espera_min": null
         }
       ]
+    },
+    {
+      "id": "2026-12-30-1652",
+      "inicio": "2026-12-30T12:52:00-03:00",
+      "fin": "2026-12-30T16:52:00-03:00",
+      "conversaciones": 8,
+      "errores_bot": 11,
+      "sin_atender": 3,
+      "errores": {
+        "5 · Inventa o mezcla unidades": 1,
+        "12 · Horario o dirección mal": 1,
+        "10 · Confunde auto con camioneta": 2,
+        "11 · Repite o pregunta fuera de contexto": 5,
+        "4 · Ficha técnica sin que la pidan": 2
+      },
+      "atencion": {
+        "Postventa sin respuesta": 1,
+        "Derivación mal hecha": 2
+      },
+      "casos": [
+        {
+          "hora": "2026-12-30T15:11:00-03:00",
+          "tipo": "Error del bot",
+          "cliente": "…7363",
+          "regla": "5 · Inventa o mezcla unidades",
+          "espera_min": null
+        },
+        {
+          "hora": "2026-12-30T15:11:00-03:00",
+          "tipo": "Error del bot",
+          "cliente": "…7363",
+          "regla": "12 · Horario o dirección mal",
+          "espera_min": null
+        },
+        {
+          "hora": "2026-12-30T15:10:00-03:00",
+          "tipo": "Error del bot",
+          "cliente": "…7363",
+          "regla": "10 · Confunde auto con camioneta",
+          "espera_min": null
+        },
+        {
+          "hora": "2026-12-30T15:11:00-03:00",
+          "tipo": "Error del bot",
+          "cliente": "…7363",
+          "regla": "11 · Repite o pregunta fuera de contexto",
+          "espera_min": null
+        },
+        {
+          "hora": "2026-12-30T14:34:00-03:00",
+          "tipo": "Error del bot",
+          "cliente": "…3051",
+          "regla": "4 · Ficha técnica sin que la pidan",
+          "espera_min": null
+        },
+        {
+          "hora": "2026-12-30T14:32:00-03:00",
+          "tipo": "Error del bot",
+          "cliente": "…3051",
+          "regla": "11 · Repite o pregunta fuera de contexto",
+          "espera_min": null
+        },
+        {
+          "hora": "2026-12-30T14:44:00-03:00",
+          "tipo": "Error del bot",
+          "cliente": "…0803",
+          "regla": "4 · Ficha técnica sin que la pidan",
+          "espera_min": null
+        },
+        {
+          "hora": "2026-12-30T14:44:00-03:00",
+          "tipo": "Error del bot",
+          "cliente": "…0803",
+          "regla": "10 · Confunde auto con camioneta",
+          "espera_min": null
+        },
+        {
+          "hora": "2026-12-30T14:45:00-03:00",
+          "tipo": "Error del bot",
+          "cliente": "…0803",
+          "regla": "11 · Repite o pregunta fuera de contexto",
+          "espera_min": null
+        },
+        {
+          "hora": "2026-12-30T13:51:00-03:00",
+          "tipo": "Error del bot",
+          "cliente": "…0484",
+          "regla": "11 · Repite o pregunta fuera de contexto",
+          "espera_min": null
+        },
+        {
+          "hora": "2026-12-30T15:15:00-03:00",
+          "tipo": "Error del bot",
+          "cliente": "…8826",
+          "regla": "11 · Repite o pregunta fuera de contexto",
+          "espera_min": null
+        },
+        {
+          "hora": "2026-12-30T14:07:00-03:00",
+          "tipo": "Sin atender",
+          "cliente": "…7843",
+          "regla": "Postventa sin respuesta",
+          "espera_min": 165
+        },
+        {
+          "hora": "2026-12-30T15:15:00-03:00",
+          "tipo": "Sin atender",
+          "cliente": "…8826",
+          "regla": "Derivación mal hecha",
+          "espera_min": null
+        },
+        {
+          "hora": "2026-12-30T14:37:00-03:00",
+          "tipo": "Sin atender",
+          "cliente": "…3420",
+          "regla": "Derivación mal hecha",
+          "espera_min": null
+        }
+      ]
     }
   ]
 }
