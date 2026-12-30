@@ -102,6 +102,25 @@ h2{font-size:18px;font-weight:700}
 @media(max-width:620px){.stats{grid-template-columns:repeat(2,1fr)}}
 .stat .n{font-family:var(--f-display);font-weight:900;font-size:28px;font-variant-numeric:tabular-nums}
 .ga{margin-top:18px} .ga .ga-title{display:flex;align-items:center;gap:10px;margin:0} .ga-title svg{width:28px;height:28px;flex:none} .ga-title img{height:32px;width:auto;padding-left:12px;border-left:1px solid var(--line)} :root[data-theme="dark"] .ga-title img{filter:brightness(0) invert(1)} @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .ga-title img{filter:brightness(0) invert(1)}}
+.ii{border:0;background:none;color:var(--muted);cursor:pointer;font-size:14px;padding:0 2px;vertical-align:middle;line-height:1}
+.ii:hover{color:var(--accent)}
+.mkt{display:flex;flex-wrap:wrap;gap:24px;align-items:center;margin-top:12px}
+.pie{width:200px;height:200px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center}
+.pie>div{width:112px;height:112px;border-radius:50%;background:var(--surface);display:flex;flex-direction:column;align-items:center;justify-content:center}
+.pie b{font-size:26px;color:#0A57FF}.pie span{font-size:12px;color:var(--muted)}
+.leg{display:flex;flex-direction:column;gap:5px;font-size:14px;flex:0 1 210px}
+.leg div{display:flex;gap:8px;align-items:center}.leg i{width:12px;height:12px;border-radius:3px;border:1px solid var(--line)}.leg span{margin-left:auto;font-variant-numeric:tabular-nums}
+.indg{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-top:12px}
+.indg3{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-top:16px}
+.indt{padding:12px 14px}.tw{overflow-x:auto}
+.tw table{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}
+.tw th{font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);text-align:right;padding:7px 8px;border-bottom:1px solid var(--line);font-weight:600;white-space:nowrap}
+.tw th:first-child,.tw td:first-child{text-align:left}
+.tw td{padding:8px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
+.tw tr.ford td{background:var(--accent-soft);font-weight:700}
+.tw td.up,.kv .up{color:var(--ok);font-weight:600}.tw td.down,.kv .down{color:var(--warn);font-weight:600}
+.kv{display:flex;justify-content:space-between;align-items:center;font-size:14px;padding:6px 0;border-bottom:1px solid var(--line)}
+.ga-wa{border:2px solid #25D366;margin-bottom:6px}
 .oldt{margin-top:18px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--surface)}
 .oldt summary{cursor:pointer;font-weight:700}
 .ga .stats{margin-top:12px;grid-template-columns:repeat(4,1fr)}
@@ -380,6 +399,7 @@ button[data-v="redoo"] img{display:block;height:15px;width:auto}button[data-v="r
       <button role="tab" data-v="hoy" aria-selected="true">Inicio</button>
       <button role="tab" data-v="redoo" aria-label="Redoo"><img src="redoo-logo.png" alt="Redoo"></button>
       <button role="tab" data-v="res">Resultados</button>
+      <button role="tab" data-v="ind">Indicadores</button>
       <button role="tab" data-v="cal">Calendario</button>
       <button role="tab" data-v="prod">Producción</button>
       <button role="tab" data-v="ev">Eventos</button>
@@ -596,17 +616,17 @@ async function pull(){
     const j=await api({action:"all"});
     if(outbox.length||Date.now()-lastWrite<8000)return;
     COLLS.forEach(k=>S[k]=j.data[k]||[]);S.drive=j.data.drive||[];S.driveMeta=(j.data.config||[]).find(x=>x.id==="drivemeta")||null;
-    const b=(j.data.config||[]).find(x=>x.id==="brand");S.imports=(j.data.config||[]).find(x=>x.id==="imports")||null;S.gaDia=(j.data.config||[]).find(x=>x.id==="ga_diario")||S.gaDia||null;S.brand=b||S.brand;
+    const b=(j.data.config||[]).find(x=>x.id==="brand");S.imports=(j.data.config||[]).find(x=>x.id==="imports")||null;S.gaDia=(j.data.config||[]).find(x=>x.id==="ga_diario")||S.gaDia||null;S.ind={};(j.data.config||[]).filter(x=>String(x.id).startsWith("ind_")).forEach(x=>S.ind[x.id]=x);local.set("ind",S.ind);S.brand=b||S.brand;
     persist();render();setStatus(true,"Sincronizado con Google Sheets");
   }catch(e){setStatus(false,"Sin conexión: mostrando la copia de este navegador")}
 }
 async function init(){
   const has=local.get("posts");
-  COLLS.forEach(k=>S[k]=local.get(k)||(has?[]:(SEED[k]||[])));S.brand=local.get("brand");S.drive=local.get("drive")||[];S.driveMeta=local.get("driveMeta");S.gaDia=local.get("gaDia");
+  COLLS.forEach(k=>S[k]=local.get(k)||(has?[]:(SEED[k]||[])));S.brand=local.get("brand");S.drive=local.get("drive")||[];S.driveMeta=local.get("driveMeta");S.gaDia=local.get("gaDia");S.ind=local.get("ind")||{};
   if(!has)persist();
   render();
   loadGA();
-  loadRedoo();
+  loadRedoo();loadPat();
   if(!sheetUrl){setStatus(false,"Sin sincronizar · tocá para conectar");importIdeas();return}
   setStatus(false,"Sincronizando…");
   await pull();
@@ -659,8 +679,57 @@ function render(){
   document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.v===view));
   const m=document.getElementById("main");
   const gb=document.getElementById("gbadge");if(gb){const n=S.comentarios.filter(c=>c.estado!=="Resuelto").length;gb.textContent=n?" · "+n:""}
-  m.innerHTML=helpBar()+({hoy:vHoy,res:vRes,cal:vCal,prod:vProd,ev:vEv,ideas:vIdeas,bib:vBib,rec:vRec,marca:vMarca,redoo:vRedoo,guia:vGuia})[view]();
+  m.innerHTML=helpBar()+({hoy:vHoy,res:vRes,ind:vInd,cal:vCal,prod:vProd,ev:vEv,ideas:vIdeas,bib:vBib,rec:vRec,marca:vMarca,redoo:vRedoo,guia:vGuia})[view]();
   bind();
+}
+
+let PAT=null;
+async function loadPat(){try{const r=await fetch("patentamientos.json?v="+Date.now(),{cache:"no-store"});if(r.ok){PAT=await r.json();if(view==="ind")render()}}catch(e){}}
+const ADS_SEG={"Pick-ups":[["Ford Ranger",1],["Toyota Hilux"],["VW Amarok"],["Nissan Frontier"],["Fiat Toro"],["Fiat Titano"],["Chevrolet S10"]],
+ "SUV":[["Ford Territory",1],["Ford Everest",1],["Toyota Corolla Cross"],["Toyota SW4"],["Nissan X-Trail"],["Nissan Kicks"],["VW Taos"],["VW Tera"],["Jeep Compass"],["Chery Tiggo"]],
+ "Utilitarios":[["Ford Transit",1],["Mercedes Sprinter"],["Renault Master"],["Toyota Hiace"],["Fiat Ducato"],["Peugeot Expert / Partner"]]};
+const MESN=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
+const ii=t=>`<button type="button" class="ii" data-info="${esc(t)}" title="${esc(t)}" aria-label="Qué significa">ⓘ</button>`;
+const pct1=x=>(Math.round(x*10)/10).toString().replace(".",",")+" %";
+function vInd(){
+  const I=S.ind||{};const dm=s=>s?s.split("-").reverse().slice(0,2).join("/"):"";
+  let mk='<div class="card"><p class="sub">Cargando patentamientos…</p></div>';
+  if(PAT){const n=PAT.meses.length;const mi=n-1;const mn=m=>MESN[+PAT.meses[m].split("-")[1]-1];
+    const tot=PAT.total[mi];const rows=Object.entries(PAT.marcas).sort((a,b)=>b[1][mi]-a[1][mi]);
+    const rank=(m,name)=>1+Object.values(PAT.marcas).filter(v=>v[m]>(PAT.marcas[name]||[])[m]).length;
+    const ford=PAT.marcas.Ford||[];const top=rows.filter(r=>r[0]!=="Ford").slice(0,5);const otras=tot-ford[mi]-top.reduce((a,r)=>a+r[1][mi],0);
+    const slices=[["Ford",ford[mi],"#0A57FF"],...top.map((r,i)=>[r[0],r[1][mi],["#64748B","#94A3B8","#B6C2D1","#CBD5E1","#DCE3EC"][i]]),["Otras",otras,"#EEF2F7"]];
+    let acc=0;const grad=slices.map(([,v,c])=>{const a=acc;acc+=v/tot*100;return `${c} ${a.toFixed(2)}% ${acc.toFixed(2)}%`}).join(",");
+    const prevCards=[mi-1,mi-2].filter(m=>m>=0).map(m=>`<div class="card stat"><div class="eyebrow">Cuota de Ford · ${mn(m)} ${ii("Cuota de Ford: el porcentaje de todos los autos patentados en el mes que fueron Ford.")}</div><div class="n">${pct1(ford[m]/PAT.total[m]*100)}</div><div class="sub" style="font-size:12px">${ford[m]} de los ${PAT.total[m]} autos patentados · ${rank(m,"Ford")}.º</div></div>`).join("");
+    const rk=rank(mi,"Ford"),rkp=mi>0?rank(mi-1,"Ford"):null;
+    const segs=Object.entries(PAT.segmentos).map(([sg,list])=>`<div class="card indt"><b>${sg}</b><div class="tw"><table><thead><tr><th>Modelo</th>${PAT.meses.map((_,m)=>`<th>${mn(m)}</th>`).join("")}<th>${mn(mi)} vs ${mi>0?mn(mi-1):""} ${ii("Diferencia entre el último mes y el anterior, en unidades (u.) y en porcentaje.")}</th></tr></thead><tbody>${list.map(r=>{const v=r.slice(1);const o=v[mi-1]||0,nn=v[mi];const d=nn-o;const cl=d>0?"up":d<0?"down":"";return `<tr class="${r[0].startsWith("Ford")?"ford":""}"><td>${esc(r[0])}</td>${v.map(x=>`<td>${x}</td>`).join("")}<td class="${cl}">${d===0?"=":(d>0?"+":"−")+Math.abs(d)+" u."+(o?` (${d>0?"+":"−"}${Math.abs(Math.round(d/o*100))} %)`:"")}</td></tr>`}).join("")}</tbody></table></div></div>`).join("");
+    mk=`<div class="card"><div class="row"><h2>1 · Mercado ${ii("Cuántos autos 0 km se patentaron en el mes en la zona y qué parte fueron Ford. Sale del informe de patentamientos, que llega a mes vencido.")}</h2><span class="sp"></span><span class="sub" style="font-size:12px">${mn(mi)} ${PAT.meses[mi].slice(0,4)} · ${tot} patentamientos</span></div>
+    <div class="mkt"><div class="pie" role="img" aria-label="Cuota de Ford ${pct1(ford[mi]/tot*100)}" style="background:conic-gradient(${grad})"><div><b>${pct1(ford[mi]/tot*100)}</b><span>Ford</span></div></div>
+    <div class="leg">${slices.map(([nm,v,c])=>`<div><i style="background:${c}"></i>${nm==="Ford"?"<b>Ford</b>":esc(nm)}<span>${v}</span></div>`).join("")}</div>
+    <div class="stats" style="flex:1 1 320px;margin:0"><div class="card stat"><div class="eyebrow">Puesto de Ford · ${mn(mi)} ${ii("En qué lugar quedó Ford en el ranking de marcas por cantidad de autos patentados en el mes.")}</div><div class="n">${rk}.º</div>${rkp?`<div class="dif ${rk<rkp?"up":rk>rkp?"down":""}" style="font-size:12px;font-weight:600">${rk<rkp?"▲ subió":"▼ bajó"} desde ${rkp}.º en ${mn(mi-1)}</div>`:""}</div>${prevCards}</div></div></div>
+    <div class="card"><h2>2 · Ford contra su competencia ${ii("Patentamientos de cada modelo Ford al lado de los modelos que compiten con él, mes por mes.")}</h2><div class="indg">${segs}</div></div>`;}
+  const A=I.ind_anuncios;const am=A&&A.modelos||{},ap=A&&A.prev&&A.prev.modelos||null;
+  const ads=Object.entries(ADS_SEG).map(([sg,list])=>`<div class="card indt"><b>${sg}</b><div class="tw"><table><thead><tr><th>Modelo</th>${ap?`<th>${dm(A.prev.fecha)} ${ii("Anuncios activos en el relevamiento anterior.")}</th>`:""}<th>${A?dm(A.fecha):"Hoy"} ${ii("Anuncios activos en Meta en el último relevamiento. Un anuncio con varios modelos suma en cada uno.")}</th></tr></thead><tbody>${list.map(([m,f])=>{const v=am[m],pv=ap?ap[m]:null;return `<tr class="${f?"ford":""}"><td>${m}${f?" (nuestros)":""}</td>${ap?`<td>${pv??"—"}</td>`:""}<td>${v??"—"}</td></tr>`}).join("")}</tbody></table></div></div>`).join("");
+  const N=I.ind_nuestros;const lp=PAT?PAT.meses.length-1:0;const patOf=m=>{if(!PAT)return "—";for(const l of Object.values(PAT.segmentos)){const r=l.find(x=>x[0]==="Ford "+m);if(r)return r[1+lp]}return "—"};
+  const nrows=(N&&N.filas||[["Ranger"],["Territory"],["Everest"],["Transit"],["Varios modelos"]]).map(r=>`<tr><td>${esc(r[0])}</td><td>${r[1]!=null?"$ "+Number(r[1]).toLocaleString("es-AR"):"—"}</td><td>${r[2]??"—"}</td><td>${r[0]==="Varios modelos"?"—":patOf(r[0])}</td></tr>`).join("");
+  const L=I.ind_alcance;const g=S.gaDia&&S.gaDia.cur,gp=S.gaDia&&S.gaDia.prev||{};
+  const rv=REDOO&&REDOO.revisiones&&REDOO.revisiones[REDOO.revisiones.length-1];
+  const hh=x=>x?new Date(x).toLocaleTimeString("es-AR",{hour:"2-digit",minute:"2-digit"}):"";
+  return `<div class="row"><div><div class="eyebrow">Para la dueña y el área</div><h1>Indicadores de marketing</h1></div><span class="sp"></span><span class="sub" style="font-size:12px">Se actualiza solo todas las mañanas (patentamientos, una vez por mes). Tocá ⓘ para ver qué significa cada dato.</span></div>
+  ${mk}
+  <div class="card"><div class="row"><h2>3 · Anuncios de la competencia, modelo contra modelo ${ii("Cuántos anuncios activos tiene en Meta (Facebook e Instagram) cada modelo de la competencia, comparado con los nuestros. Se cuenta todas las mañanas en la Biblioteca de anuncios.")}</h2><span class="sp"></span><span class="sub" style="font-size:12px">${A?"Relevado el "+dm(A.fecha):"Primer relevamiento: mañana 8:12"}</span></div><div class="indg">${ads}</div></div>
+  <div class="card"><div class="row"><h2>4 · Nuestros anuncios por modelo ${ii("Cuánto gastamos este mes en anuncios de cada modelo (Ford Sevillano y Plan Óvalo juntos), cuántas consultas de WhatsApp trajeron, y cuántos de ese modelo se patentaron en el último mes informado en toda la zona.")}</h2><span class="sp"></span><span class="sub" style="font-size:12px">${N?"Acumulado de "+MESN[+N.mes.split("-")[1]-1]+" hasta el "+dm(N.hasta):"Se carga mañana 8:12"}</span></div>
+  <div class="tw"><table><thead><tr><th>Modelo</th><th>Gasto del mes ${ii("Lo gastado en Meta en el mes en anuncios de ese modelo, acumulado hasta ayer.")}</th><th>Consultas WhatsApp ${ii("Conversaciones de WhatsApp que iniciaron los anuncios de ese modelo en el mes (dato de Meta).")}</th><th>Patentamientos ${PAT?MESN[+PAT.meses[lp].split("-")[1]-1]:""} ${ii("Cuántos de ese modelo se patentaron en el último mes informado, en toda la zona (no solo Sevillano).")}</th></tr></thead><tbody>${nrows}</tbody></table></div>
+  <p class="sub" style="font-size:12px;margin:8px 0 0">Ford Sevillano y Plan Óvalo juntos. Un anuncio con varios vehículos va en "Varios modelos" para no contarlo dos veces. Posventa y Usados quedan aparte.</p></div>
+  <div class="indg3">
+   <div class="card"><h2>5 · Alcance de ayer ${ii("Cuántas personas distintas vieron ayer algo de cada cuenta de Instagram (publicaciones, reels o historias).")}</h2><p class="sub" style="font-size:12px;margin:2px 0 8px">${L?"Instagram, "+dm(L.fecha):"Se carga mañana 8:12"}</p>
+    ${[["Ford Sevillano","sevillano"],["Plan Óvalo","ovalo"],["Usados Exclusivos","usados"]].map(([n,k])=>`<div class="kv"><span>${n}</span><b>${L&&L[k]!=null?Number(L[k]).toLocaleString("es-AR"):"—"}</b></div>`).join("")}</div>
+   <div class="card"><h2>6 · Web de usados ${ii("Lo que pasó en sevillanousados.com.ar en lo que va de la semana, comparado con los mismos días de la semana pasada. Sale de Google Analytics.")}</h2><p class="sub" style="font-size:12px;margin:2px 0 8px">${g?dm(g.desde)+" al "+dm(g.hasta)+" vs mismos días semana pasada":"—"}</p>
+    ${g?`<div class="card stat ga-wa"><div class="eyebrow">Clics en WhatsApp ${ii("Cuántas veces alguien tocó el botón de WhatsApp en la web de usados.")}</div><div class="n">${g.whatsappClicks}</div><div class="sub" style="font-size:12px">semana pasada: ${gp.whatsappClicks??"—"}</div></div><div class="kv"><span>Visitas ${ii("Personas que entraron a la web; entre paréntesis, los mismos días de la semana pasada.")}</span><b>${g.usuarios} <span class="sub">(${gp.usuarios??"—"})</span></b></div>`:""}</div>
+   <div class="card"><h2>7 · Redoo (bot) ${ii("El bot que responde los WhatsApp.")}</h2><p class="sub" style="font-size:12px;margin:2px 0 8px">${rv?"Última revisión: "+dm(rv.inicio.slice(0,10))+" "+hh(rv.inicio)+" a "+hh(rv.fin):"—"}</p>
+    <div class="kv"><span>Conversaciones ${ii("Chats que atendió el bot en el período revisado.")}</span><b>${rv?rv.conversaciones:"—"}</b></div>
+    <div class="kv"><span>Chats sin atender ${ii("Clientes que escribieron y nadie les respondió.")}</span><b class="${rv&&rv.sin_atender?"down":"up"}">${rv?rv.sin_atender:"—"}</b></div></div>
+  </div>`;
 }
 function vRes(){
   const t=todayS();const atras=S.posts.filter(p=>p.date<t&&["Guion","Grabado","Editado"].includes(p.estado));
@@ -919,7 +988,7 @@ function openShared(link){
 }
 const GUIA=[
  {t:"Qué es el Content OS",go:"",d:"El lugar donde el equipo planifica, produce y registra el contenido de Ford Sevillano. Lo que cargás lo ve todo el equipo, se guarda en la planilla de Google y llega al calendario del celular.",
-  p:["Arriba a la derecha tiene que decir <b>“Sincronizado con Google Sheets”</b> con el punto verde. Eso significa que lo que hacés lo ven los demás.","Las pestañas de arriba son las secciones: Inicio (tu semana), Resultados (los números del mes y de la web), Calendario, Producción, Banco de ideas, Biblioteca, Recursos, Marca y esta Guía.","Si dice “Sin conexión”: revisá internet, apretá F5. Si sigue, tocá ese texto y volvé a pegar la URL de sincronización que te pasa Franco."]},
+  p:["Arriba a la derecha tiene que decir <b>“Sincronizado con Google Sheets”</b> con el punto verde. Eso significa que lo que hacés lo ven los demás.","Las pestañas de arriba son las secciones: Inicio (tu semana), Resultados (los números del mes y de la web), Indicadores (lo clave para la dueña), Calendario, Producción, Banco de ideas, Biblioteca, Recursos, Marca y esta Guía.","Si dice “Sin conexión”: revisá internet, apretá F5. Si sigue, tocá ese texto y volvé a pegar la URL de sincronización que te pasa Franco."]},
  {t:"El objetivo de cada semana",go:"hoy",d:"Lo que pidió Romina: 3 publicaciones por semana, una de cada pilar, con al menos 2 reels o carruseles y 1 historia. Las placas también se cuentan.",
   p:["<b>Lunes = Valor</b>: consejos, preguntas frecuentes, mitos y verdades.","<b>Miércoles = Experiencia</b>: eventos, uso de camionetas, equipo de taller o vendedores, entregas.","<b>Viernes = Producto</b>: modelos, funciones, accesorios, comparativas, financiación.","En <b>Inicio</b>, la barra “Objetivo semanal” muestra cuántas van. Los círculos se ponen verdes (✓) cuando se cumple cada parte.","Solo cuenta lo que está marcado como <b>Publicado</b> o <b>Multimedios</b>."]},
  {t:"Lunes: armar la semana",go:"hoy",d:"Cada lunes a la mañana se decide qué sale lunes, miércoles y viernes.",
@@ -1055,6 +1124,9 @@ const TABHELP={
   ["Publicaciones L · M · V","Las tres tarjetas de la semana. Con “Del banco” elegís una idea guardada; con “+ Nueva” creás una. Si una aparece apagada, todavía está en Idea (sin aprobar)."],
   ["Para hoy","Solo las tareas, reuniones y eventos de hoy. Lo de los próximos días está en el Calendario. El cuadradito los marca como hechos."],
   ["Pendientes atrasados","Tareas con fecha pasada que nadie marcó como hechas. Aparecen cerradas: tocá para verlas y marcarlas o cambiarles la fecha."]]],
+ ind:["Indicadores","Los números clave del marketing para la dueña: mercado, competencia, anuncios, alcance, web y bot.",[
+  ["ⓘ","Tocá o pasá el mouse por el ⓘ de cada título para ver qué significa ese dato."],
+  ["Cada cuánto","Anuncios, alcance, web y bot: todas las mañanas. Patentamientos: una vez por mes, cuando llega el informe."]]],
  res:["Resultados","Los números del área: lo que se publicó este mes y cómo le va a la web de usados.",[
   ["Publicaciones / Historias / Placas este mes","El conteo del mes de cada tipo de trabajo. Todo lo registrado (uno por uno, con carga rápida o el conteo automático) suma acá."],
   ["En producción","Cuántas están en marcha (Guion, Grabado o Editado)."],
@@ -1435,7 +1507,7 @@ function wireModal(onDel){
 function bind(){
   const m=document.getElementById("main");
   m.onclick=e=>{
-    const t=e.target.closest("[data-toggle],[data-move],[data-post],[data-task],[data-idea],[data-pick],[data-dayadd],[data-openday],[data-newpost],[data-act],[data-go],[data-regp],[data-tocounter],[data-cplus],[data-cminus],[data-cday],[data-help],[data-hex],[data-gi],[data-cm],[data-cmo],[data-ref],[data-rec],[data-ev],[data-evf],[data-use],[data-bt],[data-rt],[data-dm],[data-dun],[data-dclear],[data-dtop],[data-cal],[data-mode],[data-calf],[data-areaf],[data-ideaf],[data-ideaa],[data-addsub],[data-addmeta],[data-madd],[data-mdel]");if(!t)return;
+    const t=e.target.closest("[data-info],[data-toggle],[data-move],[data-post],[data-task],[data-idea],[data-pick],[data-dayadd],[data-openday],[data-newpost],[data-act],[data-go],[data-regp],[data-tocounter],[data-cplus],[data-cminus],[data-cday],[data-help],[data-hex],[data-gi],[data-cm],[data-cmo],[data-ref],[data-rec],[data-ev],[data-evf],[data-use],[data-bt],[data-rt],[data-dm],[data-dun],[data-dclear],[data-dtop],[data-cal],[data-mode],[data-calf],[data-areaf],[data-ideaf],[data-ideaa],[data-addsub],[data-addmeta],[data-madd],[data-mdel]");if(!t)return;
     const d=t.dataset;
     if(d.toggle){e.stopPropagation();const x=S.tasks.find(x=>x.id===d.toggle);save("tasks",{...x,done:!x.done});return}
     if(d.move){e.stopPropagation();const p=S.posts.find(x=>x.id===d.move);save("posts",{...p,estado:d.to});return}
@@ -1474,6 +1546,7 @@ function bind(){
     if(d.cm!==undefined)return openCm(d.cm,null);
     if(d.cmo)return openCm("",d.cmo);
     if(d.go){view=d.go;render();scrollTo(0,0);return}
+    if(d.info){toast(d.info);return}
     if(d.act==="cleanup")return cleanup();
     if(d.act==="newpost")return openPost(null,null);
     if(d.act==="newtask")return openTask(null);

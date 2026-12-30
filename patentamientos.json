@@ -1,0 +1,316 @@
+{
+ "nota": "Patentamientos de la zona. Se agrega un mes cuando Araceli pasa el archivo. Meses incompletos no se cargan.",
+ "meses": [
+  "2026-09",
+  "2026-10",
+  "2026-11"
+ ],
+ "total": [
+  457,
+  472,
+  410
+ ],
+ "marcas": {
+  "Audi": [
+   2,
+   1,
+   0
+  ],
+  "Baic": [
+   2,
+   3,
+   3
+  ],
+  "Byd": [
+   19,
+   20,
+   10
+  ],
+  "Chery": [
+   3,
+   17,
+   2
+  ],
+  "Chevrolet": [
+   25,
+   22,
+   19
+  ],
+  "Citroen": [
+   11,
+   11,
+   9
+  ],
+  "Dongfeng": [
+   2,
+   9,
+   4
+  ],
+  "Ds": [
+   1,
+   1,
+   0
+  ],
+  "Fiat": [
+   52,
+   47,
+   54
+  ],
+  "Ford": [
+   34,
+   13,
+   25
+  ],
+  "Foton": [
+   1,
+   1,
+   3
+  ],
+  "Geely": [
+   0,
+   1,
+   0
+  ],
+  "Great Wall": [
+   0,
+   1,
+   1
+  ],
+  "Haval": [
+   8,
+   5,
+   9
+  ],
+  "Honda": [
+   2,
+   1,
+   0
+  ],
+  "Hyundai": [
+   1,
+   0,
+   0
+  ],
+  "Iveco": [
+   2,
+   4,
+   0
+  ],
+  "Jac": [
+   24,
+   34,
+   19
+  ],
+  "Jeep": [
+   17,
+   11,
+   15
+  ],
+  "Jetour": [
+   3,
+   1,
+   0
+  ],
+  "Kaiyi": [
+   0,
+   0,
+   1
+  ],
+  "Kia": [
+   0,
+   3,
+   0
+  ],
+  "Lexus": [
+   1,
+   0,
+   1
+  ],
+  "Maxus": [
+   0,
+   1,
+   0
+  ],
+  "Mercedes Benz": [
+   8,
+   11,
+   6
+  ],
+  "Mercedes Benz/Irizar": [
+   0,
+   2,
+   0
+  ],
+  "Mg": [
+   1,
+   0,
+   0
+  ],
+  "Mini": [
+   0,
+   1,
+   0
+  ],
+  "Mitsubishi": [
+   0,
+   3,
+   0
+  ],
+  "Nissan": [
+   42,
+   34,
+   28
+  ],
+  "Peugeot": [
+   14,
+   16,
+   14
+  ],
+  "Ram": [
+   5,
+   3,
+   3
+  ],
+  "Renault": [
+   28,
+   37,
+   28
+  ],
+  "Scania": [
+   5,
+   2,
+   8
+  ],
+  "Subaru": [
+   4,
+   10,
+   1
+  ],
+  "Suzuki": [
+   11,
+   4,
+   10
+  ],
+  "Toyota": [
+   104,
+   117,
+   97
+  ],
+  "Volkswagen": [
+   23,
+   24,
+   39
+  ],
+  "Volvo": [
+   2,
+   1,
+   1
+  ]
+ },
+ "segmentos": {
+  "Pick-ups": [
+   [
+    "Ford Ranger",
+    18,
+    6,
+    9
+   ],
+   [
+    "Toyota Hilux",
+    32,
+    30,
+    18
+   ],
+   [
+    "VW Amarok",
+    3,
+    5,
+    2
+   ],
+   [
+    "Nissan Frontier",
+    2,
+    2,
+    3
+   ],
+   [
+    "Fiat Toro",
+    1,
+    3,
+    3
+   ]
+  ],
+  "SUV medianos": [
+   [
+    "Ford Territory",
+    11,
+    6,
+    12
+   ],
+   [
+    "Toyota Corolla Cross",
+    17,
+    18,
+    17
+   ],
+   [
+    "Nissan X-Trail",
+    30,
+    19,
+    5
+   ],
+   [
+    "VW Taos",
+    0,
+    0,
+    8
+   ],
+   [
+    "Jeep Compass",
+    6,
+    7,
+    4
+   ]
+  ],
+  "SUV grandes": [
+   [
+    "Ford Everest",
+    0,
+    0,
+    2
+   ],
+   [
+    "Toyota SW4",
+    4,
+    10,
+    7
+   ]
+  ],
+  "Utilitarios": [
+   [
+    "Ford Transit",
+    1,
+    0,
+    0
+   ],
+   [
+    "Mercedes Sprinter",
+    3,
+    6,
+    3
+   ],
+   [
+    "Toyota Hiace",
+    2,
+    2,
+    3
+   ],
+   [
+    "Renault Master",
+    1,
+    1,
+    0
+   ]
+  ]
+ }
+}
