@@ -102,6 +102,8 @@ h2{font-size:18px;font-weight:700}
 @media(max-width:620px){.stats{grid-template-columns:repeat(2,1fr)}}
 .stat .n{font-family:var(--f-display);font-weight:900;font-size:28px;font-variant-numeric:tabular-nums}
 .ga{margin-top:18px} .ga .ga-title{display:flex;align-items:center;gap:10px;margin:0} .ga-title svg{width:28px;height:28px;flex:none} .ga-title img{height:32px;width:auto;padding-left:12px;border-left:1px solid var(--line)} :root[data-theme="dark"] .ga-title img{filter:brightness(0) invert(1)} @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .ga-title img{filter:brightness(0) invert(1)}}
+.oldt{margin-top:18px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--surface)}
+.oldt summary{cursor:pointer;font-weight:700}
 .ga .stats{margin-top:12px;grid-template-columns:repeat(4,1fr)}
 @media(max-width:620px){.ga .stats{grid-template-columns:repeat(2,1fr)}}
 .ga .dif{font-size:11px;font-weight:700;margin-top:2px}
@@ -376,6 +378,7 @@ button[data-v="redoo"] img{display:block;height:15px;width:auto}button[data-v="r
     <nav role="tablist" id="tabs">
       <button role="tab" data-v="hoy" aria-selected="true">Inicio</button>
       <button role="tab" data-v="redoo" aria-label="Redoo"><img src="redoo-logo.png" alt="Redoo"></button>
+      <button role="tab" data-v="res">Resultados</button>
       <button role="tab" data-v="cal">Calendario</button>
       <button role="tab" data-v="prod">Producción</button>
       <button role="tab" data-v="ev">Eventos</button>
@@ -413,7 +416,7 @@ const COLLS=["posts","tasks","ideas","refs","recursos","comentarios","eventos"];
 let calMode=(()=>{try{return localStorage.getItem("cos_calmode")||"semana"}catch(e){return "semana"}})();
 let GA=null;
 async function loadGA(){try{const r=await fetch("ga-semanal.json?v="+Date.now(),{cache:"no-store"});if(r.ok){GA=await r.json();if(view==="hoy")render()}}catch(e){}}
-function gaHtml(){
+function gaHtml(full){
   const W=GA&&GA.semanas||[];if(!W.length)return "";
   const w=W[W.length-1],pv=W.length>1?W[W.length-2]:null;
   const dm=s=>{const [y,m,d]=s.split("-");return d+"/"+m};
@@ -427,11 +430,12 @@ function gaHtml(){
       <div class="card stat"><div class="eyebrow">Tiempo medio en la página</div><div class="n" style="font-size:22px">${esc(w.tiempoInteraccion)}</div></div>
       <div class="card stat"><div class="eyebrow">Clics en WhatsApp</div><div class="n">${w.whatsappClicks}</div><div class="sub" style="font-size:11px">${w.whatsappPersonas} personas (${String(pct).replace(".",",")} % de las visitas)</div>${dif(w.whatsappClicks,pv&&pv.whatsappClicks)}</div>
     </div>
-    ${w.dias&&w.dias.length?(()=>{const m=Math.max(...w.dias.map(x=>x[1]),1);const DN=["Dom","Lun","Mar","Mié","Jue","Vie","Sáb"];return `<h3 style="margin:16px 0 4px;font-size:14px">Día por día <span class="sub" style="font-weight:400">(usuarios · nuevos)</span></h3>${w.dias.map(x=>`<div class="src"><span>${DN[parse(x[0]).getDay()]} ${dm(x[0])} <span class="sub" style="font-size:11px">· ${x[2]} nuevos</span></span><span class="bar"><span style="width:${Math.round(x[1]/m*100)}%"></span></span><b>${x[1]}</b></div>`).join("")}`})():""}
+    ${!full?`<div class="row" style="margin-top:10px"><span class="sub" style="font-size:12px">Día por día y de dónde vinieron, en Resultados.</span><span class="sp"></span><button class="btn" data-go="res">Ver detalle →</button></div></div>`:""}
+    ${!full?"":(w.dias&&w.dias.length?(()=>{const m=Math.max(...w.dias.map(x=>x[1]),1);const DN=["Dom","Lun","Mar","Mié","Jue","Vie","Sáb"];return `<h3 style="margin:16px 0 4px;font-size:14px">Día por día <span class="sub" style="font-weight:400">(usuarios · nuevos)</span></h3>${w.dias.map(x=>`<div class="src"><span>${DN[parse(x[0]).getDay()]} ${dm(x[0])} <span class="sub" style="font-size:11px">· ${x[2]} nuevos</span></span><span class="bar"><span style="width:${Math.round(x[1]/m*100)}%"></span></span><b>${x[1]}</b></div>`).join("")}`})():"")+`
     <h3 style="margin:16px 0 4px;font-size:14px">¿De dónde vinieron? <span class="sub" style="font-weight:400">(${tot} visitas)</span></h3>
     ${w.fuentes.map(f=>`<div class="src"><span>${esc(f[0])}</span><span class="bar"><span style="width:${Math.round(f[1]/mx*100)}%"></span></span><b>${f[1]}</b></div>`).join("")}
     <p class="sub" style="font-size:11px;margin-top:10px">Se actualiza solo cada martes. Las visitas del equipo todavía se cuentan hasta que se active el filtro de tráfico interno.</p>
-  </div>`;
+  </div>`}`;
 }
 let REDOO=null, redooErr=false;
 async function loadRedoo(){try{const r=await fetch("redoo.json?v="+Date.now(),{cache:"no-store"});if(!r.ok)throw 0;REDOO=await r.json();redooErr=false}catch(e){redooErr=true}if(view==="redoo")render()}
@@ -639,8 +643,24 @@ function render(){
   document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.v===view));
   const m=document.getElementById("main");
   const gb=document.getElementById("gbadge");if(gb){const n=S.comentarios.filter(c=>c.estado!=="Resuelto").length;gb.textContent=n?" · "+n:""}
-  m.innerHTML=helpBar()+({hoy:vHoy,cal:vCal,prod:vProd,ev:vEv,ideas:vIdeas,bib:vBib,rec:vRec,marca:vMarca,redoo:vRedoo,guia:vGuia})[view]();
+  m.innerHTML=helpBar()+({hoy:vHoy,res:vRes,cal:vCal,prod:vProd,ev:vEv,ideas:vIdeas,bib:vBib,rec:vRec,marca:vMarca,redoo:vRedoo,guia:vGuia})[view]();
   bind();
+}
+function vRes(){
+  const t=todayS();const atras=S.posts.filter(p=>p.date<t&&["Guion","Grabado","Editado"].includes(p.estado));
+  const mes=new Date().getMonth();const yr=new Date().getFullYear();const MD=S.posts.filter(p=>isDone(p)&&parse(p.date).getMonth()===mes&&parse(p.date).getFullYear()===yr);const pubMes=sumQ(MD.filter(isFeed)),histMes=sumQ(MD.filter(p=>p.formato==="Historia")),placMes=sumQ(MD.filter(p=>p.formato==="Placa"));
+  const enProd=S.posts.filter(p=>!["Publicado","Multimedios","Idea"].includes(p.estado)).length;
+  return `<div class="row"><div><div class="eyebrow">${MESES[mes]} ${yr}</div><h1>Resultados</h1></div></div>
+  <h2 style="margin:18px 0 0">Este mes en redes</h2>
+  <div class="stats">
+    <div class="card stat"><div class="eyebrow">Publicaciones este mes</div><div class="n">${pubMes}</div><div class="sub" style="font-size:11px">Reels, carruseles y feed</div></div>
+    <div class="card stat"><div class="eyebrow">Historias este mes</div><div class="n">${histMes}</div></div>
+    <div class="card stat"><div class="eyebrow">Placas este mes</div><div class="n">${placMes}</div></div>
+    <div class="card stat"><div class="eyebrow">En producción</div><div class="n">${enProd}</div></div>
+    <div class="card stat"><div class="eyebrow">Atrasadas</div><div class="n" style="color:${atras.length?"var(--warn)":"inherit"}">${atras.length}</div></div>
+    <div class="card stat"><div class="eyebrow">Ideas guardadas</div><div class="n">${S.ideas.length}</div></div>
+  </div>
+  ${gaHtml(true)}`;
 }
 function vHoy(){
   const t=todayS(), wd=weekDates();
@@ -652,8 +672,8 @@ function vHoy(){
       <div class="row" style="gap:6px;margin-top:auto"><button class="btn" data-pick="${d}" data-pk="${pk}">Del banco</button><button class="btn ghost" data-newpost="${d}">+ Nueva</button></div>
     </div>`}).join("");
   const pend=S.tasks.filter(x=>!x.done).sort((a,b)=>(a.date||"9")+(a.time||"")>(b.date||"9")+(b.time||"")?1:-1);
-  const hoyT=S.tasks.filter(x=>(x.repeat||x.dateEnd)?occ(x,t):(!x.done&&x.date&&x.date<=t));
-  const prox=pend.filter(x=>!hoyT.includes(x)&&(!x.date||x.date>t||x.repeat)).slice(0,8);
+  const hoyT=S.tasks.filter(x=>(x.repeat||x.dateEnd)?occ(x,t):(!x.done&&x.date===t));
+  const viejas=pend.filter(x=>!x.repeat&&x.date&&x.date<t&&!hoyT.includes(x));
   const atras=S.posts.filter(p=>p.date<t&&["Guion","Grabado","Editado"].includes(p.estado));
   const sinAprobar=S.posts.filter(p=>p.date<t&&(p.estado||"Idea")==="Idea").length;
   const mes=new Date().getMonth();const yr=new Date().getFullYear();const MD=S.posts.filter(p=>isDone(p)&&parse(p.date).getMonth()===mes&&parse(p.date).getFullYear()===yr);const pubMes=sumQ(MD.filter(isFeed)),histMes=sumQ(MD.filter(p=>p.formato==="Historia")),placMes=sumQ(MD.filter(p=>p.formato==="Placa"));
@@ -673,14 +693,6 @@ function vHoy(){
       ${row("Publicaciones (reels, carruseles, feed)",tot,g)}${row("Reels o carruseles",f,gf)}${row("Historias",h,gh)}${row("Placas",pl,gp)}
       <div class="grow"><span class="gl"><span class="gdot ${Object.keys(PIL).every(k=>D.some(p=>p.pilar===k))?"on":""}">${Object.keys(PIL).every(k=>D.some(p=>p.pilar===k))?"✓":""}</span>Un contenido de cada pilar</span><span class="gchecks">${Object.entries(PIL).map(([k,v])=>{const on=D.some(p=>p.pilar===k);return on?`<span class="gc on">✓ ${v.short}</span>`:`<button class="gc gcb" data-regp="${k}" title="Registrar un contenido de ${v.short}">+ ${v.short}</button>`}).join("")}</span></div>
       <div class="gmsg">${all?"🎉 ¡Objetivo de la semana cumplido!":late?`⚠️ Hay ${late} publicación${late>1?"es":""} aprobada${late>1?"s":""} que se pasó de fecha.`:`Se completa solo. ¿Subieron algo? <button class="linkb" data-tocounter>Tocá el <b>+</b> en el recuadro azul de arriba ↑</button> · ¿Era de un pilar? Tocá <b>+ Valor</b>, <b>+ Experiencia</b> o <b>+ Producto</b>.`}</div></div>`})()}
-  <div class="stats">
-    <div class="card stat"><div class="eyebrow">Publicaciones este mes</div><div class="n">${pubMes}</div><div class="sub" style="font-size:11px">Reels, carruseles y feed</div></div>
-    <div class="card stat"><div class="eyebrow">Historias este mes</div><div class="n">${histMes}</div></div>
-    <div class="card stat"><div class="eyebrow">Placas este mes</div><div class="n">${placMes}</div></div>
-    <div class="card stat"><div class="eyebrow">En producción</div><div class="n">${enProd}</div></div>
-    <div class="card stat"><div class="eyebrow">Atrasadas</div><div class="n" style="color:${atras.length?"var(--warn)":"inherit"}">${atras.length}</div></div>
-    <div class="card stat"><div class="eyebrow">Ideas guardadas</div><div class="n">${S.ideas.length}</div></div>
-  </div>
   ${gaHtml()}
   <div class="today-grid">
     <section><h2 style="margin-bottom:10px">Publicaciones L · M · V</h2><div class="week">${slots}</div>
@@ -689,8 +701,7 @@ function vHoy(){
     <section>
       <h2 style="margin-bottom:10px">Para hoy</h2>
       <div class="list">${hoyT.length?hoyT.map(taskRow).join(""):`<div class="empty">Nada pendiente para hoy.</div>`}</div>
-      <h2 style="margin:22px 0 10px">Próximo</h2>
-      <div class="list">${prox.length?prox.map(taskRow).join(""):`<div class="empty">Cargá reuniones, eventos y tareas con “+ Tarea / reunión”.</div>`}</div>
+      ${viejas.length?`<details class="oldt"><summary>Pendientes atrasados <span class="chip">${viejas.length}</span></summary><p class="sub" style="font-size:12px;margin:6px 0 8px">Tareas con fecha pasada que nadie marcó como hechas. Tocá el cuadradito si ya están hechas, o abrilas para cambiarles la fecha.</p><div class="list">${viejas.map(taskRow).join("")}</div></details>`:""}
     </section>
   </div>`;
 }
@@ -892,7 +903,7 @@ function openShared(link){
 }
 const GUIA=[
  {t:"Qué es el Content OS",go:"",d:"El lugar donde el equipo planifica, produce y registra el contenido de Ford Sevillano. Lo que cargás lo ve todo el equipo, se guarda en la planilla de Google y llega al calendario del celular.",
-  p:["Arriba a la derecha tiene que decir <b>“Sincronizado con Google Sheets”</b> con el punto verde. Eso significa que lo que hacés lo ven los demás.","Las pestañas de arriba son las secciones: Inicio (tu semana), Calendario, Producción, Banco de ideas, Biblioteca, Recursos, Marca y esta Guía.","Si dice “Sin conexión”: revisá internet, apretá F5. Si sigue, tocá ese texto y volvé a pegar la URL de sincronización que te pasa Franco."]},
+  p:["Arriba a la derecha tiene que decir <b>“Sincronizado con Google Sheets”</b> con el punto verde. Eso significa que lo que hacés lo ven los demás.","Las pestañas de arriba son las secciones: Inicio (tu semana), Resultados (los números del mes y de la web), Calendario, Producción, Banco de ideas, Biblioteca, Recursos, Marca y esta Guía.","Si dice “Sin conexión”: revisá internet, apretá F5. Si sigue, tocá ese texto y volvé a pegar la URL de sincronización que te pasa Franco."]},
  {t:"El objetivo de cada semana",go:"hoy",d:"Lo que pidió Romina: 3 publicaciones por semana, una de cada pilar, con al menos 2 reels o carruseles y 1 historia. Las placas también se cuentan.",
   p:["<b>Lunes = Valor</b>: consejos, preguntas frecuentes, mitos y verdades.","<b>Miércoles = Experiencia</b>: eventos, uso de camionetas, equipo de taller o vendedores, entregas.","<b>Viernes = Producto</b>: modelos, funciones, accesorios, comparativas, financiación.","En <b>Inicio</b>, la barra “Objetivo semanal” muestra cuántas van. Los círculos se ponen verdes (✓) cuando se cumple cada parte.","Solo cuenta lo que está marcado como <b>Publicado</b> o <b>Multimedios</b>."]},
  {t:"Lunes: armar la semana",go:"hoy",d:"Cada lunes a la mañana se decide qué sale lunes, miércoles y viernes.",
@@ -1024,12 +1035,16 @@ const TABHELP={
   ["+ Tarea / reunión","Carga reuniones, eventos, recordatorios o tareas con fecha. Te avisa en el celular."],
   ["Hoy subimos","Separado por cuenta (Sevillano, Plan Óvalo y Usados Exclusivos). Las historias se cuentan por día; los reels y carruseles, por semana. Tocá + en la fila de la cuenta cada vez que suben algo. Abajo se ve el total de las 3. Claude lo revisa y completa todas las mañanas con lo que se publicó el día anterior. Con las flechas ‹ › cargás días anteriores. Es lo más rápido para registrar."],["Registrar con link","Para un reel o carrusel importante: pegás el link de Instagram y elegís cuál publicación planificada era (así cuenta el pilar)."],["¿Cómo vamos esta semana?","Cada fila muestra cuánto llevan contra lo que pidió Romina, con ✅ cuando se cumple. Las historias y placas se cuentan aparte de las publicaciones. Los círculos marcan si ya hubo historia, reels o carruseles, una de cada pilar y cuántas placas. Verde = cumplido; borde rojo = hay algo atrasado."],
   ["Google Analytics · página de usados","Los números de la semana pasada de sevillanousados.com.ar: cuántas personas entraron, cuántas eran nuevas, cuánto tiempo se quedaron, cuántas tocaron WhatsApp y de dónde llegaron. Se actualiza cada martes."],
-  ["Publicaciones / Historias / Placas este mes","El conteo del mes de cada tipo de trabajo. Todo lo registrado (uno por uno o con carga rápida) suma acá."],
-  ["En producción","Cuántas están en marcha (Guion, Grabado o Editado)."],
   ["Atrasadas","Publicaciones aprobadas cuya fecha ya pasó y no se publicaron. Las que quedaron en Idea no cuentan."],
-  ["Ideas guardadas","Cuántas ideas hay en el Banco para usar."],
   ["Publicaciones L · M · V","Las tres tarjetas de la semana. Con “Del banco” elegís una idea guardada; con “+ Nueva” creás una. Si una aparece apagada, todavía está en Idea (sin aprobar)."],
-  ["Para hoy / Próximo","Tus tareas, reuniones y eventos de hoy y de los próximos días. El cuadradito los marca como hechos."]]],
+  ["Para hoy","Solo las tareas, reuniones y eventos de hoy. Lo de los próximos días está en el Calendario. El cuadradito los marca como hechos."],
+  ["Pendientes atrasados","Tareas con fecha pasada que nadie marcó como hechas. Aparecen cerradas: tocá para verlas y marcarlas o cambiarles la fecha."]]],
+ res:["Resultados","Los números del área: lo que se publicó este mes y cómo le va a la web de usados.",[
+  ["Publicaciones / Historias / Placas este mes","El conteo del mes de cada tipo de trabajo. Todo lo registrado (uno por uno, con carga rápida o el conteo automático) suma acá."],
+  ["En producción","Cuántas están en marcha (Guion, Grabado o Editado)."],
+  ["Atrasadas","Publicaciones aprobadas cuya fecha ya pasó y no se publicaron."],
+  ["Ideas guardadas","Cuántas ideas hay en el Banco para usar."],
+  ["Analytics","La web sevillanousados.com.ar en la semana pasada: visitas, nuevos, tiempo, clics en WhatsApp, día por día y de dónde llegaron. Se actualiza cada martes."]]],
  cal:["Calendario","Todo lo que tiene fecha: publicaciones, reuniones, eventos y recordatorios.",[
   ["Semana / Mes","Cambia la vista. Semana muestra más detalle de cada publicación."],
   ["‹ Hoy ›","Avanza o retrocede una semana (o un mes). “Hoy” vuelve a la fecha actual."],
