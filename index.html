@@ -1325,7 +1325,7 @@ function openIdea(id){
   dlg.showModal();
 }
 function toBank(p){
-  const idea={id:"b"+p.id,title:p.title,pilar:p.pilar||"valor",sub:p.sub||"",prioridad:"Media",gancho:p.gancho||"",descripcion:p.descripcion||"",guion:p.guion||"",area:p.area||""};
+  const idea={id:"b"+p.id,title:p.title,pilar:p.pilar||"valor",sub:p.sub||"",prioridad:"Media",gancho:p.gancho||"",descripcion:p.descripcion||"",guion:p.guion||"",area:p.area||"",formato:p.formato||"",red:p.red||"",link:p.link||"",responsable:p.responsable||"",origen:"Calendario (antes para el "+String(p.date||"").split("-").reverse().join("/")+")"};
   save("ideas",idea);remove("posts",p.id);
 }
 function cleanup(){
