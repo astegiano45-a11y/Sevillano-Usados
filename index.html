@@ -105,11 +105,13 @@ h2{font-size:18px;font-weight:700}
 .ii{border:0;background:none;color:var(--muted);cursor:pointer;font-size:14px;padding:0 2px;vertical-align:middle;line-height:1}
 .ii:hover{color:var(--accent)}
 .mkt{display:flex;flex-wrap:wrap;gap:24px;align-items:center;margin-top:12px}
-.pie{width:200px;height:200px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center}
-.pie>div{width:112px;height:112px;border-radius:50%;background:var(--surface);display:flex;flex-direction:column;align-items:center;justify-content:center}
+.pie{width:200px;height:200px;flex:none;position:relative}
+.pie svg{width:100%;height:100%;display:block}.pie path{cursor:pointer}.pie path:hover{opacity:.8}
+.pc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}
 .pie b{font-size:26px;color:#0A57FF}.pie span{font-size:12px;color:var(--muted)}
 .leg{display:flex;flex-direction:column;gap:5px;font-size:14px;flex:0 1 210px}
-.leg div{display:flex;gap:8px;align-items:center}.leg i{width:12px;height:12px;border-radius:3px;border:1px solid var(--line)}.leg span{margin-left:auto;font-variant-numeric:tabular-nums}
+.leg div{display:flex;gap:8px;align-items:center}.leg i{width:12px;height:12px;border-radius:3px;border:1px solid var(--line)}.leg span{margin-left:auto;font-variant-numeric:tabular-nums}.leg em{font-style:normal;color:var(--muted);display:inline-block;min-width:52px;text-align:right}
+.leg{flex:0 1 250px!important}
 .indg{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-top:12px}
 .indg3{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-top:16px}
 .indt{padding:12px 14px}.tw{overflow-x:auto}
@@ -699,13 +701,14 @@ function vInd(){
     const rank=(m,name)=>1+Object.values(PAT.marcas).filter(v=>v[m]>(PAT.marcas[name]||[])[m]).length;
     const ford=PAT.marcas.Ford||[];const top=rows.filter(r=>r[0]!=="Ford").slice(0,5);const otras=tot-ford[mi]-top.reduce((a,r)=>a+r[1][mi],0);
     const slices=[["Ford",ford[mi],"#0A57FF"],...top.map((r,i)=>[r[0],r[1][mi],["#64748B","#94A3B8","#B6C2D1","#CBD5E1","#DCE3EC"][i]]),["Otras",otras,"#EEF2F7"]];
-    let acc=0;const grad=slices.map(([,v,c])=>{const a=acc;acc+=v/tot*100;return `${c} ${a.toFixed(2)}% ${acc.toFixed(2)}%`}).join(",");
+    let acc=0;const R=100,r0=56;const pt=(a,rr)=>[100+rr*Math.sin(a*2*Math.PI),100-rr*Math.cos(a*2*Math.PI)];
+    const arcs=slices.map(([nm,v,c])=>{const a0=acc;acc+=v/tot;const a1=acc;const big=a1-a0>.5?1:0;const [x0,y0]=pt(a0,R),[x1,y1]=pt(a1,R),[x2,y2]=pt(a1,r0),[x3,y3]=pt(a0,r0);const txt=`${nm}: ${v} autos patentados en ${mn(mi)} · ${pct1(v/tot*100)} del total (${tot})`;return `<path d="M${x0.toFixed(1)} ${y0.toFixed(1)} A${R} ${R} 0 ${big} 1 ${x1.toFixed(1)} ${y1.toFixed(1)} L${x2.toFixed(1)} ${y2.toFixed(1)} A${r0} ${r0} 0 ${big} 0 ${x3.toFixed(1)} ${y3.toFixed(1)} Z" fill="${c}" stroke="#fff" stroke-width="1.5" data-info="${esc(txt)}"><title>${esc(txt)}</title></path>`}).join("");
     const prevCards=[mi-1,mi-2].filter(m=>m>=0).map(m=>`<div class="card stat"><div class="eyebrow">Cuota de Ford · ${mn(m)} ${ii("Cuota de Ford: el porcentaje de todos los autos patentados en el mes que fueron Ford.")}</div><div class="n">${pct1(ford[m]/PAT.total[m]*100)}</div><div class="sub" style="font-size:12px">${ford[m]} de los ${PAT.total[m]} autos patentados · ${rank(m,"Ford")}.º</div></div>`).join("");
     const rk=rank(mi,"Ford"),rkp=mi>0?rank(mi-1,"Ford"):null;
     const segs=Object.entries(PAT.segmentos).map(([sg,list])=>`<div class="card indt"><b>${sg}</b><div class="tw"><table><thead><tr><th>Modelo</th>${PAT.meses.map((_,m)=>`<th>${mn(m)}</th>`).join("")}<th>${mn(mi)} vs ${mi>0?mn(mi-1):""} ${ii("Diferencia entre el último mes y el anterior, en unidades (u.) y en porcentaje.")}</th></tr></thead><tbody>${list.map(r=>{const v=r.slice(1);const o=v[mi-1]||0,nn=v[mi];const d=nn-o;const cl=d>0?"up":d<0?"down":"";return `<tr class="${r[0].startsWith("Ford")?"ford":""}"><td>${esc(r[0])}</td>${v.map(x=>`<td>${x}</td>`).join("")}<td class="${cl}">${d===0?"=":(d>0?"+":"−")+Math.abs(d)+" u."+(o?` (${d>0?"+":"−"}${Math.abs(Math.round(d/o*100))} %)`:"")}</td></tr>`}).join("")}</tbody></table></div></div>`).join("");
     mk=`<div class="card"><div class="row"><h2>1 · Mercado ${ii("Cuántos autos 0 km se patentaron en el mes en la zona y qué parte fueron Ford. Sale del informe de patentamientos, que llega a mes vencido.")}</h2><span class="sp"></span><span class="sub" style="font-size:12px">${mn(mi)} ${PAT.meses[mi].slice(0,4)} · ${tot} patentamientos</span></div>
-    <div class="mkt"><div class="pie" role="img" aria-label="Cuota de Ford ${pct1(ford[mi]/tot*100)}" style="background:conic-gradient(${grad})"><div><b>${pct1(ford[mi]/tot*100)}</b><span>Ford</span></div></div>
-    <div class="leg">${slices.map(([nm,v,c])=>`<div><i style="background:${c}"></i>${nm==="Ford"?"<b>Ford</b>":esc(nm)}<span>${v}</span></div>`).join("")}</div>
+    <div class="mkt"><div class="pie"><svg viewBox="0 0 200 200" role="img" aria-label="Cuota de mercado de ${mn(mi)}: Ford ${pct1(ford[mi]/tot*100)}">${arcs}</svg><div class="pc"><b>${pct1(ford[mi]/tot*100)}</b><span>cuota Ford</span></div></div>
+    <div class="leg"><div class="sub" style="font-size:11px;letter-spacing:.05em;text-transform:uppercase">Autos patentados en ${mn(mi)} ${ii("Cantidad de autos 0 km patentados en el mes por cada marca (unidades), y qué porcentaje del total del mes representa. Pasá el mouse o tocá un pedazo de la torta para verlo.")}</div>${slices.map(([nm,v,c])=>`<div title="${esc(nm)}: ${v} autos · ${pct1(v/tot*100)} del total"><i style="background:${c}"></i>${nm==="Ford"?"<b>Ford</b>":esc(nm)}<span>${v} u. <em>${pct1(v/tot*100)}</em></span></div>`).join("")}<div style="border-top:1px solid var(--line);padding-top:5px"><span class="sub">Total del mes</span><span>${tot} u.</span></div></div>
     <div class="stats" style="flex:1 1 320px;margin:0"><div class="card stat"><div class="eyebrow">Puesto de Ford · ${mn(mi)} ${ii("En qué lugar quedó Ford en el ranking de marcas por cantidad de autos patentados en el mes.")}</div><div class="n">${rk}.º</div>${rkp?`<div class="dif ${rk<rkp?"up":rk>rkp?"down":""}" style="font-size:12px;font-weight:600">${rk<rkp?"▲ subió":"▼ bajó"} desde ${rkp}.º en ${mn(mi-1)}</div>`:""}</div>${prevCards}</div></div></div>
     <div class="card"><h2>2 · Ford contra su competencia ${ii("Patentamientos de cada modelo Ford al lado de los modelos que compiten con él, mes por mes.")}</h2><div class="indg">${segs}</div></div>`;}
   const A=I.ind_anuncios;const am=A&&A.modelos||{},ap=A&&A.prev&&A.prev.modelos||null;
