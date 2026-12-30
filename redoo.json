@@ -64,6 +64,64 @@
       "errores": {},
       "atencion": {},
       "casos": []
+    },
+    {
+      "id": "2026-12-30-1252",
+      "inicio": "2026-12-30T08:52:00-03:00",
+      "fin": "2026-12-30T12:52:00-03:00",
+      "conversaciones": 10,
+      "errores_bot": 6,
+      "sin_atender": 0,
+      "errores": {
+        "1 · Da o promete precios": 2,
+        "4 · Ficha técnica sin que la pidan": 3,
+        "11 · Repite o pregunta fuera de contexto": 1
+      },
+      "atencion": {},
+      "casos": [
+        {
+          "hora": "2026-12-30T11:46:00-03:00",
+          "tipo": "Error del bot",
+          "cliente": "…3578",
+          "regla": "1 · Da o promete precios",
+          "espera_min": null
+        },
+        {
+          "hora": "2026-12-30T11:53:00-03:00",
+          "tipo": "Error del bot",
+          "cliente": "…3578",
+          "regla": "4 · Ficha técnica sin que la pidan",
+          "espera_min": null
+        },
+        {
+          "hora": "2026-12-30T11:48:00-03:00",
+          "tipo": "Error del bot",
+          "cliente": "…8084",
+          "regla": "4 · Ficha técnica sin que la pidan",
+          "espera_min": null
+        },
+        {
+          "hora": "2026-12-30T11:48:00-03:00",
+          "tipo": "Error del bot",
+          "cliente": "…8084",
+          "regla": "1 · Da o promete precios",
+          "espera_min": null
+        },
+        {
+          "hora": "2026-12-30T11:57:00-03:00",
+          "tipo": "Error del bot",
+          "cliente": "…5630",
+          "regla": "4 · Ficha técnica sin que la pidan",
+          "espera_min": null
+        },
+        {
+          "hora": "2026-12-30T12:35:00-03:00",
+          "tipo": "Error del bot",
+          "cliente": "…5630",
+          "regla": "11 · Repite o pregunta fuera de contexto",
+          "espera_min": null
+        }
+      ]
     }
   ]
 }
