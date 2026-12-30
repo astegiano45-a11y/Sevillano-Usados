@@ -1,0 +1,95 @@
+{
+ "actualizado": "2026-12-30T20:00:00-03:00",
+ "reglas": {
+  "1 · Da o promete precios": [
+   "Pendiente",
+   "Apareció el 30/12 al mediodía. Falta corregirlo."
+  ],
+  "4 · Ficha técnica sin que la pidan": [
+   "Pendiente",
+   "Está en el informe para Redoo."
+  ],
+  "5 · Inventa o mezcla unidades": [
+   "En parte",
+   "Se aclaró que Plan Óvalo es solo 0 km. Volvió a marcarse el 30/12 a la tarde."
+  ],
+  "10 · Confunde auto con camioneta": [
+   "En parte",
+   "Se corrigió el segmento de la Ranger Raptor. Volvió a marcarse el 30/12 a la tarde."
+  ],
+  "11 · Repite o pregunta fuera de contexto": [
+   "Pendiente",
+   "Depende de Redoo. Está en el informe."
+  ],
+  "12 · Horario o dirección mal": [
+   "Pendiente",
+   "Falta revisar el caso."
+  ],
+  "Esperando asesor": [
+   "Pendiente",
+   "Falta definir tiempo máximo de respuesta."
+  ],
+  "Quedó en la bolsa": [
+   "Descartado",
+   "El caso se asignó en 1 minuto; la demora fue el cierre por inactividad."
+  ],
+  "Derivación mal hecha": [
+   "Pendiente",
+   "…8826 y …3420 seguían esperando el 30/12 a las 19:45."
+  ],
+  "Postventa sin respuesta": [
+   "Pendiente",
+   "…7843 seguía esperando el 30/12 a las 19:45."
+  ]
+ },
+ "otros": [
+  [
+   "Plan Óvalo sin información cargada",
+   "Hecho",
+   "Texto de la supervisora en Formas de pago, con la aclaración de solo 0 km.",
+   "Marketing"
+  ],
+  [
+   "Plan Óvalo cargado en dos lados",
+   "Hecho",
+   "Queda en Formas de pago; la pregunta frecuente pasó a ser de requisitos.",
+   "Marketing"
+  ],
+  [
+   "Requisitos de Plan Óvalo",
+   "En parte",
+   "Respuesta provisoria que deriva al asesor. Falta la lista de la supervisora.",
+   "Plan Óvalo"
+  ],
+  [
+   "Ofreció la Ranger Raptor como SUV",
+   "Hecho",
+   "Segmento corregido en el catálogo.",
+   "Marketing"
+  ],
+  [
+   "Dato de garantía de Territory",
+   "Descartado",
+   "Coincide con lo publicado por la prensa del sector (sin verificar en el sitio oficial).",
+   "Marketing"
+  ],
+  [
+   "Modelos marcados con plan de ahorro",
+   "Descartado",
+   "Revisadas las 113 versiones: coinciden con la lista del supervisor.",
+   "Marketing"
+  ],
+  [
+   "Envío fallido (…9983)",
+   "Pendiente",
+   "Está en el informe para Redoo.",
+   "Redoo"
+  ],
+  [
+   "App de Redoo para iPhone",
+   "Pendiente",
+   "Se pidió fecha a Redoo.",
+   "Redoo"
+  ]
+ ]
+}
