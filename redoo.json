@@ -53,6 +53,17 @@
           "espera_min": null
         }
       ]
+    },
+    {
+      "id": "2026-12-30-0918",
+      "inicio": "2026-12-30T05:18:00-03:00",
+      "fin": "2026-12-30T09:18:00-03:00",
+      "conversaciones": 3,
+      "errores_bot": 0,
+      "sin_atender": 0,
+      "errores": {},
+      "atencion": {},
+      "casos": []
     }
   ]
 }
