@@ -1,13 +1,13 @@
 {
- "actualizado": "2026-12-30T20:00:00-03:00",
+ "actualizado": "2026-12-30T20:15:00-03:00",
  "reglas": {
   "1 · Da o promete precios": [
-   "Pendiente",
-   "Apareció el 30/12 al mediodía. Falta corregirlo."
+   "Hecho",
+   "Nueva pregunta frecuente: el precio lo confirma un asesor."
   ],
   "4 · Ficha técnica sin que la pidan": [
    "Pendiente",
-   "Está en el informe para Redoo."
+   "Falta dejar solo datos cortos en el catálogo."
   ],
   "5 · Inventa o mezcla unidades": [
    "En parte",
@@ -23,11 +23,11 @@
   ],
   "12 · Horario o dirección mal": [
    "Pendiente",
-   "Falta revisar el caso."
+   "Sucursales tiene cargado 9 a 20 y la pregunta frecuente dice otro horario."
   ],
   "Esperando asesor": [
-   "Pendiente",
-   "Falta definir tiempo máximo de respuesta."
+   "Descartado",
+   "Los asesores contactan desde su línea hasta que esté la app de iPhone."
   ],
   "Quedó en la bolsa": [
    "Descartado",
@@ -35,11 +35,11 @@
   ],
   "Derivación mal hecha": [
    "Pendiente",
-   "…8826 y …3420 seguían esperando el 30/12 a las 19:45."
+   "Revisar los casos …8826 y …3420."
   ],
   "Postventa sin respuesta": [
-   "Pendiente",
-   "…7843 seguía esperando el 30/12 a las 19:45."
+   "Descartado",
+   "Los asesores contactan desde su línea hasta que esté la app de iPhone."
   ]
  },
  "otros": [
@@ -83,12 +83,6 @@
    "Envío fallido (…9983)",
    "Pendiente",
    "Está en el informe para Redoo.",
-   "Redoo"
-  ],
-  [
-   "App de Redoo para iPhone",
-   "Pendiente",
-   "Se pidió fecha a Redoo.",
    "Redoo"
   ]
  ]
