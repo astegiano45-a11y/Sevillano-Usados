@@ -101,7 +101,7 @@ h2{font-size:18px;font-weight:700}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}
 @media(max-width:620px){.stats{grid-template-columns:repeat(2,1fr)}}
 .stat .n{font-family:var(--f-display);font-weight:900;font-size:28px;font-variant-numeric:tabular-nums}
-.ga{margin-top:18px}
+.ga{margin-top:18px} .ga .ga-title{display:flex;align-items:center;gap:10px;margin:0} .ga-title svg{width:28px;height:28px;flex:none} .ga-title img{height:32px;width:auto;padding-left:12px;border-left:1px solid var(--line)} :root[data-theme="dark"] .ga-title img{filter:brightness(0) invert(1)} @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .ga-title img{filter:brightness(0) invert(1)}}
 .ga .stats{margin-top:12px;grid-template-columns:repeat(4,1fr)}
 @media(max-width:620px){.ga .stats{grid-template-columns:repeat(2,1fr)}}
 .ga .dif{font-size:11px;font-weight:700;margin-top:2px}
@@ -419,7 +419,7 @@ function gaHtml(){
   const dif=(a,b)=>{if(b==null||!b)return "";const p=Math.round((a-b)/b*100);return `<div class="dif ${p>=0?"up":"down"}">${p>=0?"▲":"▼"} ${Math.abs(p)}% vs semana anterior</div>`};
   const pct=w.usuariosActivos?Math.round(w.whatsappPersonas/w.usuariosActivos*1000)/10:0;
   const tot=w.sesiones||w.fuentes.reduce((n,f)=>n+f[1],0);const mx=Math.max(...w.fuentes.map(f=>f[1]),1);
-  return `<div class="card ga"><div class="row"><h2>Google Analytics · página de usados</h2><span class="sp"></span><span class="sub" style="font-size:12px">Semana del ${dm(w.desde)} al ${dm(w.hasta)}</span></div>
+  return `<div class="card ga"><div class="row"><h2 class="ga-title"><svg viewBox="0 0 192 192" aria-hidden="true"><path fill="#F9AB00" d="M130,29v132c0,14.77,10.19,23,21,23c10,0,21-7,21-23V30c0-13.54-10-22-21-22S130,17.33,130,29z"/><path fill="#E37400" d="M75,96v65c0,14.77,10.19,23,21,23c10,0,21-7,21-23V97c0-13.54-10-22-21-22S75,84.33,75,96z"/><circle fill="#E37400" cx="41" cy="163" r="21"/></svg><span>Analytics</span><img src="logo-usados.png" alt="Sevillano Usados"></h2><span class="sp"></span><span class="sub" style="font-size:12px">Semana del ${dm(w.desde)} al ${dm(w.hasta)}</span></div>
     <div class="stats">
       <div class="card stat"><div class="eyebrow">Usuarios activos</div><div class="n">${w.usuariosActivos}</div>${dif(w.usuariosActivos,pv&&pv.usuariosActivos)}</div>
       <div class="card stat"><div class="eyebrow">Usuarios nuevos</div><div class="n">${w.usuariosNuevos}</div>${dif(w.usuariosNuevos,pv&&pv.usuariosNuevos)}</div>
