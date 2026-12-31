@@ -241,6 +241,43 @@
           "espera_min": null
         }
       ]
+    },
+    {
+      "id": "2026-12-30-2332",
+      "inicio": "2026-12-30T19:32:00-03:00",
+      "fin": "2026-12-30T23:32:00-03:00",
+      "conversaciones": 3,
+      "errores_bot": 3,
+      "sin_atender": 0,
+      "errores": {
+        "5 · Inventa o mezcla unidades": 1,
+        "11 · Repite o pregunta fuera de contexto": 1,
+        "4 · Ficha técnica sin que la pidan": 1
+      },
+      "atencion": {},
+      "casos": [
+        {
+          "hora": "2026-12-30T20:00:00-03:00",
+          "tipo": "Error del bot",
+          "cliente": "…2937",
+          "regla": "5 · Inventa o mezcla unidades",
+          "espera_min": null
+        },
+        {
+          "hora": "2026-12-30T20:00:00-03:00",
+          "tipo": "Error del bot",
+          "cliente": "…2937",
+          "regla": "11 · Repite o pregunta fuera de contexto",
+          "espera_min": null
+        },
+        {
+          "hora": "2026-12-30T23:13:00-03:00",
+          "tipo": "Error del bot",
+          "cliente": "…1941",
+          "regla": "4 · Ficha técnica sin que la pidan",
+          "espera_min": null
+        }
+      ]
     }
   ]
 }
