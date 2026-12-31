@@ -748,10 +748,9 @@ function vInd(){
    <div class="card"><h2>5 · Redoo (bot) ${ii("El bot que responde los WhatsApp.")}</h2><p class="sub" style="font-size:12px;margin:2px 0 8px">${rv?"Última revisión: "+dm(rv.inicio.slice(0,10))+" "+hh(rv.inicio)+" a "+hh(rv.fin):"—"}</p>
     <div class="kv"><span>Conversaciones ${ii("Chats que atendió el bot en el período revisado.")}</span><b>${rv?rv.conversaciones:"—"}</b></div>
     <div class="kv"><span>Chats sin atender ${ii("Clientes que escribieron y nadie les respondió.")}</span><b class="${rv&&rv.sin_atender?"down":"up"}">${rv?rv.sin_atender:"—"}</b></div>
-    ${rm?`<div class="sub" style="font-size:11px;letter-spacing:.05em;text-transform:uppercase;margin:12px 0 2px">En ${MESN[+rm.mes.slice(5,7)-1]} (${rm.n} revisiones) ${ii("Suma de todas las revisiones del bot del mes. Cada revisión mira unas 4 horas, así que no cubre el día entero.")}</div>
+    ${rm?`<div class="sub" style="font-size:11px;letter-spacing:.05em;text-transform:uppercase;margin:12px 0 2px">Total de ${["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"][+rm.mes.slice(5,7)-1]} (${rm.n} revisiones) ${ii("Suma de todas las revisiones del bot del mes. Cada revisión mira unas 4 horas, así que no cubre el día entero.")}</div>
     <div class="kv"><span>Conversaciones</span><b>${rm.conv}</b></div>
-    <div class="kv"><span>Chats sin atender</span><b class="${rm.sin?"down":"up"}">${rm.sin}</b></div>
-    <div class="kv"><span>Errores del bot ${ii("Respuestas del bot que estuvieron mal (por ejemplo, dar precios o mezclar unidades). El detalle está en la pestaña Redoo.")}</span><b class="${rm.err?"down":"up"}">${rm.err}</b></div>`:""}</div></div>
+    <div class="kv"><span>Chats sin atender</span><b class="${rm.sin?"down":"up"}">${rm.sin}</b></div>`:""}</div></div>
   </div>
   ${mk}`;
 }
