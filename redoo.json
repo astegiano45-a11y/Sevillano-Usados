@@ -289,6 +289,50 @@
       "errores": {},
       "atencion": {},
       "casos": []
+    },
+    {
+      "id": "2026-12-31-1152",
+      "inicio": "2026-12-31T07:52:00-03:00",
+      "fin": "2026-12-31T11:52:00-03:00",
+      "conversaciones": 3,
+      "errores_bot": 4,
+      "sin_atender": 0,
+      "errores": {
+        "12 · Horario o dirección mal": 1,
+        "4 · Ficha técnica sin que la pidan": 2,
+        "11 · Repite o pregunta fuera de contexto": 1
+      },
+      "atencion": {},
+      "casos": [
+        {
+          "hora": "2026-12-31T10:41:00-03:00",
+          "tipo": "Error del bot",
+          "cliente": "…8748",
+          "regla": "12 · Horario o dirección mal",
+          "espera_min": null
+        },
+        {
+          "hora": "2026-12-31T10:56:00-03:00",
+          "tipo": "Error del bot",
+          "cliente": "…4699",
+          "regla": "4 · Ficha técnica sin que la pidan",
+          "espera_min": null
+        },
+        {
+          "hora": "2026-12-31T10:57:00-03:00",
+          "tipo": "Error del bot",
+          "cliente": "…4699",
+          "regla": "4 · Ficha técnica sin que la pidan",
+          "espera_min": null
+        },
+        {
+          "hora": "2026-12-31T10:53:00-03:00",
+          "tipo": "Error del bot",
+          "cliente": "…4699",
+          "regla": "11 · Repite o pregunta fuera de contexto",
+          "espera_min": null
+        }
+      ]
     }
   ]
 }
