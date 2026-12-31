@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-31T10:15:00-03:00",
+ "actualizado": "2026-12-31T10:40:00-03:00",
  "reglas": {
   "1 · Da o promete precios": [
    "Hecho",
@@ -35,7 +35,7 @@
   ],
   "Derivación mal hecha": [
    "En parte",
-   "Caso …8826 pasado a Usados Ushuaia. Falta el …3420 y que las consultas por usados de Ushuaia vayan a ese grupo."
+   "Caso …8826 pasado a Usados Ushuaia; el …3420 ya fue contactado. Falta que las consultas por usados de Ushuaia vayan solas a ese grupo."
   ],
   "Postventa sin respuesta": [
    "Descartado",
