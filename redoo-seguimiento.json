@@ -1,13 +1,13 @@
 {
- "actualizado": "2026-12-31T09:55:00-03:00",
+ "actualizado": "2026-12-31T10:00:00-03:00",
  "reglas": {
   "1 · Da o promete precios": [
    "Hecho",
    "Nueva pregunta frecuente: el precio lo confirma un asesor."
   ],
   "4 · Ficha técnica sin que la pidan": [
-   "En parte",
-   "El 31/12 se activó que la ficha se mande solo si el cliente la pide. Falta dejar datos cortos en el catálogo y controlar las próximas charlas."
+   "Hecho",
+   "La ficha se manda solo si el cliente la pide y el catálogo quedó con datos cortos."
   ],
   "5 · Inventa o mezcla unidades": [
    "En parte",
